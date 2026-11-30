@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>澳洲 8 天行程地图 V5.3（iOS PWA 双模式极简版）</title>
+
+  <!-- iOS PWA 全屏独立应用与状态栏配置 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="澳洲行程" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="app.css" />
+
+
+  <!-- Leaflet 1.9.4 CSS & JS -->
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <script src="vendor/leaflet.js"></script>
+
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #E2E8F0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 隐藏横向滚动条但保持惯性滑动 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 精致细滚动条 */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* =====================================================================
+       双模式响应式布局（默认 <=768px 为手机竖屏，支持手动切换桌面版/手机版）
+       ===================================================================== */
+    #appShell {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 桌面分栏左侧栏 */
+    #desktopSidebar {
+      display: flex;
+      flex-direction: column;
+      width: 368px;
+      height: 100%;
+      background: #FFFFFF;
+      border-right: 1px solid #E2E8F0;
+      z-index: 600;
+      flex-shrink: 0;
+      position: relative;
+      transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #desktopSidebar.collapsed {
+      margin-left: -368px;
+    }
+
+    /* 手机竖屏专属浮层与抽屉默认隐藏 */
+    #mobileTopBar,
+    #mobileBottomSheet {
+      display: none;
+    }
+
+    /* 桌面右上角区域快捷条 */
+    #desktopRegionBar {
+      display: flex;
+    }
+
+    /* 手机模式激活样式 */
+    body.is-mobile #desktopSidebar,
+    body.is-mobile #desktopRegionBar {
+      display: none !important;
+    }
+    body.is-mobile #mobileTopBar {
+      display: flex !important;
+    }
+    body.is-mobile #mobileBottomSheet {
+      display: flex !important;
+    }
+
+    /* 在窄屏手机上手动强制切至「桌面版」时，缩小侧边栏宽度确保地图可用 */
+    @media (max-width: 768px) {
+      body.mode-desktop #desktopSidebar {
+        width: 248px;
+      }
+      body.mode-desktop #desktopSidebar.collapsed {
+        margin-left: -248px;
+      }
+    }
+
+    /* =====================================================================
+       手机模式三段式可抽拉底栏 (peek: 15% / half: 46% / full: 82%)
+       ===================================================================== */
+    #mobileBottomSheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82vh;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.16);
+      z-index: 650;
+      flex-direction: column;
+      will-change: transform;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: var(--safe-bottom);
+    }
+    #mobileBottomSheet.dragging {
+      transition: none;
+    }
+
+    /* =====================================================================
+       地图标记与弹窗样式
+       ===================================================================== */
+    .map-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.32);
+      transition: transform 0.15s ease;
+    }
+    .map-pin:hover {
+      transform: scale(1.15);
+    }
+    .map-pin.hotel-pin {
+      background-color: #059669;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+    .map-pin.dining-pin {
+      background-color: #D97706;
+      border-radius: 9999px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+
+    /* GPS 当前位置蓝色脉冲圆点 */
+    .gps-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28);
+      animation: gpsPulse 2s infinite;
+    }
+    @keyframes gpsPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* Leaflet 弹窗定制 */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22) !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 266px !important;
+    }
+    .leaflet-popup-close-button {
+      top: 8px !important;
+      right: 8px !important;
+      color: #64748B !important;
+      font-size: 18px !important;
+    }
+    .leaflet-control-attribution {
+      font-size: 9.5px !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+      border-radius: 6px 0 0 0;
+    }
+
+    /* 右下角控件组：桌面端贴底，手机端自动跟随抽屉高度避让 */
+    #mapControlsStack {
+      position: absolute;
+      right: max(12px, var(--safe-right));
+      bottom: calc(20px + var(--safe-bottom));
+      z-index: 540;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      transition: bottom 0.28s ease, opacity 0.2s ease;
+    }
+    body.is-mobile #mapControlsStack {
+      bottom: calc(16.5vh + var(--safe-bottom));
+    }
+    body.is-mobile.sheet-half #mapControlsStack {
+      bottom: calc(47.5vh + var(--safe-bottom));
+    }
+    body.is-mobile.sheet-full #mapControlsStack {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell">
+    <!-- ===================================================================
+         1. 桌面 / 横屏模式：左侧可折叠行程栏
+         =================================================================== -->
+    <aside id="desktopSidebar">
+      <!-- 侧边栏折叠把手 -->
+      <button
+        id="desktopCollapseBtn"
+        type="button"
+        title="收起/展开行程栏"
+        onclick="toggleDesktopSidebar()"
+        class="flex items-center justify-center absolute top-1/2 -right-6 -translate-y-1/2 w-6 h-14 bg-white border border-slate-200 border-l-0 rounded-r-xl shadow-md text-[#1E3A5F] hover:bg-slate-100 text-xs font-bold z-[610] select-none transition-colors"
+      >
+        ◀
+      </button>
+
+      <!-- 深海蓝顶栏 -->
+      <header class="bg-[#1E3A5F] text-white px-4 py-3.5 flex-shrink-0" style="padding-top: calc(14px + var(--safe-top));">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程 · 老大 &amp; 老二</h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.3</span>
+            </div>
+            <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/19–12/27 · 8 天双城自驾</p>
+          </div>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button
+              type="button"
+              onclick="toggleLayoutMode()"
+              title="切换手机版/桌面版布局"
+              class="layout-switch-btn px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition-colors whitespace-nowrap"
+            >
+              手机版
+            </button>
+            <button
+              type="button"
+              onclick="forceRefreshApp()"
+              title="强制刷新最新版本"
+              class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm text-white transition-colors"
+            >
+              ↻
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 两行整齐换行的 全部 / D1–D9 胶囊按钮（固定 5 列 × 2 行） -->
+      <div id="desktopDayPills" class="grid grid-cols-5 gap-1.5 px-3.5 py-2.5 bg-white border-b border-slate-200 flex-shrink-0"></div>
+
+      <!-- 桌面端行程时间轴列表 -->
+      <div id="desktopSidebarBody" class="custom-scroll flex-1 overflow-y-auto px-3.5 py-3 space-y-4"></div>
+    </aside>
+
+    <!-- ===================================================================
+         2. 全屏地图视口与悬浮控件
+         =================================================================== -->
+    <main class="relative flex-1 h-full bg-slate-200">
+      <div id="map" class="w-full h-full"></div>
+
+      <!-- 桌面模式：右上角 4 个区域快捷视角按钮 -->
+      <div
+        id="desktopRegionBar"
+        class="absolute right-3.5 z-[520] items-center gap-1 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-200/90 shadow-lg"
+        style="top: calc(14px + var(--safe-top));"
+      >
+        <button type="button" onclick="flyToRegion('melbourne')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F] whitespace-nowrap transition-colors">墨尔本市区</button>
+        <button type="button" onclick="flyToRegion('gor')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F] whitespace-nowrap transition-colors">大洋路</button>
+        <button type="button" onclick="flyToRegion('kiama')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F] whitespace-nowrap transition-colors">Kiama 海岸</button>
+        <button type="button" onclick="flyToRegion('sydney')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F] whitespace-nowrap transition-colors">悉尼市区</button>
+      </div>
+
+      <!-- 手机竖屏模式：顶部毛玻璃悬浮栏（安全区适配） -->
+      <div
+        id="mobileTopBar"
+        class="fixed top-0 left-0 right-0 z-[560] flex-col gap-1.5 px-3 pb-2 bg-white/88 backdrop-blur-xl border-b border-slate-200/80 shadow-sm"
+        style="padding-top: calc(8px + var(--safe-top));"
+      >
+        <!-- 第一行：标题 + 模式切换 + 刷新 -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
+            <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程 · 老大 &amp; 老二</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.3</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onclick="toggleLayoutMode()"
+              class="layout-switch-btn px-2.5 py-1 rounded-lg bg-slate-100 active:bg-slate-200 text-[11px] font-semibold text-[#1E3A5F] transition-colors whitespace-nowrap"
+            >
+              桌面版
+            </button>
+            <button
+              type="button"
+              onclick="forceRefreshApp()"
+              aria-label="刷新页面"
+              class="w-7 h-7 rounded-lg bg-slate-100 active:bg-slate-200 flex items-center justify-center text-sm font-bold text-[#1E3A5F] transition-colors"
+            >
+              ↻
+            </button>
+          </div>
+        </div>
+
+        <!-- 第二行：日期快捷筛选胶囊 -->
+        <div id="mobileDayPills" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5"></div>
+
+        <!-- 第三行：4 大区域快捷切换 -->
+        <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+          <span class="text-[10.5px] font-semibold text-slate-400 flex-shrink-0">区域:</span>
+          <button type="button" onclick="flyToRegion('melbourne')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">墨尔本市区</button>
+          <button type="button" onclick="flyToRegion('gor')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">大洋路</button>
+          <button type="button" onclick="flyToRegion('kiama')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">Kiama 海岸</button>
+          <button type="button" onclick="flyToRegion('sydney')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">悉尼市区</button>
+        </div>
+      </div>
+
+      <!-- 右下角控件组：GPS 定位 + 3 源免 Key 稳定底图切换器（已彻底删除 OSM） -->
+      <div id="mapControlsStack">
+        <button
+          id="gpsBtn"
+          type="button"
+          onclick="locateUser()"
+          title="定位我的当前位置"
+          class="flex items-center gap-1 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg text-xs font-semibold text-[#1E3A5F] active:scale-95 transition-transform"
+        >
+          <span>📍</span>
+          <span>定位</span>
+        </button>
+
+        <div
+          id="basemapSwitcher"
+          class="flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200/90 shadow-lg"
+        >
+          <button type="button" data-layer="google_cn" onclick="switchBasemap('google_cn')" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap transition-colors">谷歌中文</button>
+          <button type="button" data-layer="esri" onclick="switchBasemap('esri')" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap transition-colors">Esri街道</button>
+          <button type="button" data-layer="satellite" onclick="switchBasemap('satellite')" class="basemap-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap transition-colors">卫星图</button>
+        </div>
+      </div>
+
+      <!-- 顶部非侵入式状态提示条 -->
+      <div
+        id="toastBanner"
+        class="pointer-events-none opacity-0 transition-opacity duration-300 fixed left-1/2 -translate-x-1/2 z-[720] bg-slate-900/90 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg whitespace-nowrap"
+        style="top: calc(108px + var(--safe-top));"
+      ></div>
+    </main>
+
+    <!-- ===================================================================
+         3. 手机竖屏模式：三段式可抽拉底栏 (Bottom Sheet)
+         =================================================================== -->
+    <section id="mobileBottomSheet" aria-label="行程详情抽屉">
+      <!-- 顶部抓手与当前日摘要（支持上下拖拽 + 点击切换档位） -->
+      <div
+        id="sheetHandleArea"
+        class="flex flex-col px-4 pt-2.5 pb-2.5 border-b border-slate-200/80 flex-shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
+      >
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-2"></div>
+        <div class="flex items-center justify-between gap-2">
+          <div id="sheetHeaderTitle" class="text-[14px] font-bold text-[#1E3A5F] truncate">全部 9 天行程（老大 &amp; 老二）</div>
+          <span id="sheetStateHint" class="text-[11px] font-medium text-slate-400 flex-shrink-0">上下拖动 ↕</span>
+        </div>
+        <div id="sheetHeaderSub" class="text-[11.5px] text-emerald-700 font-medium truncate mt-0.5">
+          已确认 6 家酒店 · 12/26 Whalebridge 已预订
+        </div>
+      </div>
+
+      <!-- 抽屉内容滚动区 -->
+      <div id="mobileSheetBody" class="custom-scroll flex-1 overflow-y-auto px-3.5 py-3 space-y-4"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整 V5 行程数据（支持分段式路网：drive=OSRM实线 / transit=虚线）
+    // =========================================================================
+    const TRIP_DATA = {
+      regions: {
+        melbourne: [[-37.822, 144.954], [-37.804, 144.974]],
+        gor: [[-38.77, 142.96], [-38.31, 144.33]],
+        kiama: [[-34.76, 150.80], [-33.94, 151.20]],
+        sydney: [[-33.91, 151.18], [-33.84, 151.29]]
+      },
+      days: [
+        {
+          id: 'D1',
+          date: '12/19 (六)',
+          title: '墨尔本市区',
+          color: '#2563EB',
+          transport: 'SkyBus + 步行',
+          hotel: 'Brady Apartment Hotel Hardware Lane (已确认)',
+          alert: '06:30 QF40 落地补觉，13:30 后出门刷 CBD 步行圈',
+          segments: [
+            { mode: 'transit', from: 0, to: 5 }
+          ],
+          stops: [
+            { name: 'Brady Apartment Hotel Hardware Lane', time: '08:30', type: 'hotel', lat: -37.8124544, lng: 144.9608555, note: '寄包回血，楼下 Hardware Lane 吃早午餐' },
+            { name: '弗林德斯街车站 Flinders Street Station', time: '13:30', type: 'spot', lat: -37.8182711, lng: 144.9670618, note: '打卡标志车站 & 市政厅新地铁站' },
+            { name: '圣保罗大教堂 St Paul\'s Cathedral', time: '14:15', type: 'spot', lat: -37.8169, lng: 144.9676, note: '弗林德斯街斜对面哥特教堂' },
+            { name: '霍西尔巷涂鸦街 Hosier Lane', time: '14:45', type: 'spot', lat: -37.8166, lng: 144.9691, note: '墨尔本标志街头艺术巷' },
+            { name: '皇家拱廊 Royal Arcade', time: '15:30', type: 'spot', lat: -37.8147, lng: 144.9642, note: '复古室内商业拱廊' },
+            { name: '维多利亚州立图书馆 State Library Victoria', time: '16:15', type: 'spot', lat: -37.8098, lng: 144.9652, note: '经典八角穹顶阅览室' }
+          ]
+        },
+        {
+          id: 'D2',
+          date: '12/20 (日)',
+          title: '小火车 → 取车 → 托基',
+          color: '#0D9488',
+          transport: '火车 + 下午自驾',
+          hotel: 'The View on Grossmans (已确认)',
+          alert: '07:30 硬卡点早起坐火车；10:00-11:54 普芬比利已出票；14:00 Hertz 取车（周日16:00关门）',
+          segments: [
+            { mode: 'transit', from: 0, to: 2 }, // 火车往返与步行取车：虚线
+            { mode: 'drive', from: 2, to: 4 }    // Hertz 取车后自驾至托基/Anglesea：OSRM 实线
+          ],
+          stops: [
+            { name: '弗林德斯街车站出发', time: '07:30', type: 'spot', lat: -37.8182711, lng: 144.9670618, note: '坐 Belgrave 线火车约 1h20m' },
+            { name: '普芬比利小火车 Belgrave 站', time: '10:00', type: 'spot', lat: -37.909011, lng: 145.3552324, note: '10:00发车/11:54返，含大木栈桥（已出票 A$87）' },
+            { name: 'Hertz Franklin St 取车参考', time: '14:15', type: 'spot', lat: -37.807431, lng: 144.96244, note: '距酒店步行11分，周日16:00关门' },
+            { name: 'The View on Grossmans', time: '16:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: 'M1高速1h15m抵托基入住，带泳池停车位' },
+            { name: 'Anglesea Golf Club 看野生袋鼠', time: '17:00', type: 'spot', lat: -38.406027, lng: 144.1710269, note: '距托基15分，傍晚看成群野生灰袋鼠（可坐球车）' }
+          ]
+        },
+        {
+          id: 'D3',
+          date: '12/21 (一)',
+          title: '大洋路精华海岸线',
+          color: '#059669',
+          transport: '全天自驾',
+          hotel: 'GORGE Chocolates Tiny House (已确认)',
+          alert: '10:00 自然醒出发；阿波罗湾务必买好晚饭；十二门徒日落约 20:40',
+          segments: [
+            { mode: 'drive', from: 0, to: 5 }
+          ],
+          stops: [
+            { name: 'The View on Grossmans 出发', time: '10:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '睡到自然醒，靠海左侧轻松出发' },
+            { name: '大洋路纪念牌坊 Memorial Arch', time: '10:30', type: 'spot', lat: -38.4735, lng: 144.0846, note: '主路旁停5分钟打卡拍照' },
+            { name: '肯尼特河 Kennett River', time: '11:45', type: 'spot', lat: -38.6676568, lng: 143.8615896, note: 'Grey River Rd 桉树找野生考拉与鹦鹉' },
+            { name: '阿波罗湾 Apollo Bay', time: '13:00', type: 'spot', lat: -38.7551525, lng: 143.6675853, note: '吃午饭 + 超市买今晚简餐与明早早餐' },
+            { name: 'GORGE Chocolates Tiny House', time: '16:30', type: 'hotel', lat: -38.5953788, lng: 143.2016754, note: '先入住看羊驼休息，距十二门徒14分' },
+            { name: '十二门徒岩 Twelve Apostles', time: '19:00', type: 'spot', lat: -38.6621015, lng: 143.1050917, note: '守 20:40 黄金日落（需提前免费预约时段）' }
+          ]
+        },
+        {
+          id: 'D4',
+          date: '12/22 (二)',
+          title: '沙滩峡谷 → 奥特莱斯 → 机场',
+          color: '#D97706',
+          transport: '全天自驾',
+          hotel: 'ibis Styles Melbourne Airport (已确认)',
+          alert: '10:00 出发；最晚 13:45 离开 Timboon；DFO Essendon 18:00 闭馆',
+          segments: [
+            { mode: 'drive', from: 0, to: 5 }
+          ],
+          stops: [
+            { name: 'GORGE Chocolates Tiny House 退房', time: '10:00', type: 'hotel', lat: -38.5953788, lng: 143.2016754, note: '农场买手工巧克力、看羊驼' },
+            { name: '吉布森台阶 Gibson Steps', time: '10:15', type: 'spot', lat: -38.6681, lng: 143.1128, note: '下86级台阶到沙滩近看石柱，顺光人少' },
+            { name: '洛克阿德峡谷 Loch Ard Gorge', time: '11:15', type: 'spot', lat: -38.6458, lng: 143.0689, note: '下至峡谷海湾看海浪冲悬崖' },
+            { name: '廷布恩 Timboon 午餐', time: '12:25', type: 'spot', lat: -38.4842713, lng: 142.9790558, note: '威士忌酒厂午餐 + 手工冰淇淋，13:45 准时走' },
+            { name: 'DFO Essendon 奥特莱斯', time: '16:20', type: 'spot', lat: -37.7327529, lng: 144.9085675, note: '扫货至18:00闭馆，距机场10分钟' },
+            { name: 'ibis Styles Melbourne Airport', time: '18:15', type: 'hotel', lat: -37.670042, lng: 144.8488554, note: '机场加油还车入住，2024新开步行10分到T1' }
+          ]
+        },
+        {
+          id: 'D5',
+          date: '12/23 (三)',
+          title: '飞悉尼 → Kiama & Gerringong',
+          color: '#7C3AED',
+          transport: 'QF434 + 下午自驾',
+          hotel: 'Kiama Shores (已确认)',
+          alert: '08:30 步行去T1赶 10:00 QF434；12:15 SYD取车；建议今天下午完成骑车',
+          segments: [
+            { mode: 'drive', from: 0, to: 5 }
+          ],
+          stops: [
+            { name: '悉尼机场 SYD 取车', time: '12:15', type: 'spot', lat: -33.950033, lng: 151.1816955, note: 'QF434 11:25落地T3，下机直取南下' },
+            { name: '海崖大桥 Sea Cliff Bridge', time: '13:30', type: 'spot', lat: -34.2558, lng: 150.9736, note: '标志性跨海弯桥（车行+步行）' },
+            { name: '邦博采石场 Bombo Quarry', time: '15:00', type: 'spot', lat: -34.6525, lng: 150.8611, note: '黑色玄武岩地质奇观' },
+            { name: 'Kiama 喷水洞 Blowhole', time: '15:45', type: 'spot', lat: -34.6716, lng: 150.8631, note: '灯塔与海蚀喷水洞' },
+            { name: 'Kiama Shores', time: '16:30', type: 'hotel', lat: -34.6682527, lng: 150.8527455, note: '镇中心入住' },
+            { name: 'Gerringong 海景坡道 & 骑车', time: '17:30', type: 'spot', lat: -34.7471752, lng: 150.8271155, note: '看日落并顺手骑车，明早就能睡懒觉' }
+          ]
+        },
+        {
+          id: 'D6',
+          date: '12/24 (四)',
+          title: '平安夜：还车 → 鱼市场 & QVB',
+          color: '#DC2626',
+          transport: '上午自驾 + 市区步行',
+          hotel: 'Aiden Darling Harbour (已确认，连住3晚)',
+          alert: '10:30 准时发车卡 12:00 24h 还车；17:00 鱼市场生鲜摊 & QVB 闭馆，务必囤足圣诞节干粮',
+          segments: [
+            { mode: 'drive', from: 0, to: 1 },   // Kiama 返悉尼机场还车：OSRM 实线
+            { mode: 'transit', from: 1, to: 4 }  // 还车后进城 + 步行鱼市场/QVB：虚线
+          ],
+          stops: [
+            { name: 'Kiama Shores 出发', time: '10:30', type: 'hotel', lat: -34.6682527, lng: 150.8527455, note: 'M1北上1h28m直奔悉尼机场' },
+            { name: '悉尼机场 SYD 满油还车', time: '12:00', type: 'spot', lat: -33.950033, lng: 151.1816955, note: '卡准24小时仅算1天租金' },
+            { name: 'Aiden Darling Harbour', time: '13:00', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '寄包，步行13分鱼市场/14分QVB' },
+            { name: '新悉尼鱼市场 Sydney Fish Market', time: '13:30', type: 'spot', lat: -33.8730974, lng: 151.1927262, note: '36小时海鲜马拉松，生鲜摊17:00闭馆' },
+            { name: '维多利亚女王大厦 QVB', time: '15:30', type: 'spot', lat: -33.8717161, lng: 151.2067008, note: '巨型圣诞树，17:00前超市囤足次日干粮和水' }
+          ]
+        },
+        {
+          id: 'D7',
+          date: '12/25 (五)',
+          title: '圣诞节：邦迪海滩',
+          color: '#0284C7',
+          transport: '公交 + 海岸步道',
+          hotel: 'Aiden Darling Harbour (已确认)',
+          alert: '10:30 自然醒出发；全城商场停摆，公交低频运行',
+          segments: [
+            { mode: 'transit', from: 0, to: 2 }
+          ],
+          stops: [
+            { name: 'Aiden Darling Harbour 出发', time: '10:30', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '乘公交直奔东区海滩' },
+            { name: '邦迪海滩 Bondi Beach', time: '11:30', type: 'spot', lat: -33.8915, lng: 151.2767, note: '体验南半球30°C盛夏圣诞帽奇观' },
+            { name: 'Bondi Icebergs 泳池 & 悬崖步道', time: '13:30', type: 'spot', lat: -33.8954, lng: 151.2745, note: '俯拍网红泳池，沿海岸悬崖步道走至Bronte折返' }
+          ]
+        },
+        {
+          id: 'D8',
+          date: '12/26 (六)',
+          title: '节礼日：悉尼海港精华',
+          color: '#EA580C',
+          transport: '公交 + 渡轮 + 步行',
+          hotel: 'Aiden Darling Harbour (已确认)',
+          alert: '10:30 出发避开13:00帆船赛人潮；Whalebridge 已预订 16:00-17:30（勿迟到，爽约扣 A$25/人）',
+          segments: [
+            { mode: 'transit', from: 0, to: 5 }
+          ],
+          stops: [
+            { name: '悉尼大学 Quadrangle', time: '10:30', type: 'spot', lat: -33.8886, lng: 151.1873, note: '打卡哈利波特楼' },
+            { name: '环形码头 Circular Quay', time: '14:00', type: 'spot', lat: -33.8613, lng: 151.2108, note: '2楼车站看景 + 乘F4/F3渡轮去对岸' },
+            { name: '米尔森角 Milsons Point', time: '14:25', type: 'spot', lat: -33.8475, lng: 151.2106, note: '海港大桥框住歌剧院经典机位' },
+            { name: '悉尼歌剧院外围大台阶', time: '15:15', type: 'spot', lat: -33.8568, lng: 151.2153, note: '近看双色陶瓷瓦砖反差' },
+            { name: '【已预订】Whalebridge 桥景餐厅', time: '16:00', type: 'dining', lat: -33.8594, lng: 151.2133, note: '16:00-17:30｜2人(预订人:老大)｜纯露天带墨镜外套' },
+            { name: '皇家植物园 & 麦考利夫人座椅', time: '17:45', type: 'spot', lat: -33.8597, lng: 151.2225, note: '穿植物园占好位看歌剧院+大桥同框日落' }
+          ]
+        },
+        {
+          id: 'D9',
+          date: '12/27 (日)',
+          title: '错峰返程',
+          color: '#475569',
+          transport: '打车 / 机场快线',
+          hotel: '',
+          alert: '老二 08:15 出发赶 11:30 航班；老大睡醒 11:30 出发赶 14:25 QF41',
+          segments: [
+            { mode: 'transit', from: 0, to: 1 }
+          ],
+          stops: [
+            { name: 'Aiden Darling Harbour 退房', time: '08:15', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '老二08:15走，老大早午餐后11:30出发' },
+            { name: '悉尼机场 T1 国际航站楼', time: '12:00', type: 'spot', lat: -33.9352, lng: 151.1645, note: '提前填好 TRS 退税 App，QF41 14:25 起飞回雅加达' }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. 动态生成深海蓝圆角「AU」apple-touch-icon 与 PWA Manifest
+    // =========================================================================
+    function setupPwaAssets() {
+      // 图标与 manifest 已改为静态文件（iOS 不认 JS 动态生成的 blob manifest）
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      window.addEventListener('offline', () => showToast('已离线：行程可看，未浏览过的地图区域会空白'));
+      window.addEventListener('online', () => showToast('网络已恢复'));
+    }
+
+    // =========================================================================
+    // 3. 全局状态与双模式布局切换（<=768px 自动手机竖屏，支持手动切换）
+    // =========================================================================
+    let map;
+    let activeDay = 'ALL';
+    let manualMode = null; // null=自动 | 'mobile' | 'desktop'
+    let currentBasemapKey = 'google_cn';
+    let googleTileErrors = 0;
+    let hasFallbackTriggered = false;
+    let userLocationMarker = null;
+
+    const basemapLayers = {};
+    const dayLayerGroups = {};
+    const markerMap = {};
+    const osrmCache = new Map();
+
+    function applyLayoutMode() {
+      const isMobile = manualMode ? (manualMode === 'mobile') : (window.innerWidth <= 768);
+      document.body.classList.toggle('is-mobile', isMobile);
+      document.body.classList.toggle('mode-desktop', manualMode === 'desktop');
+      document.body.classList.toggle('mode-mobile', manualMode === 'mobile');
+
+      document.querySelectorAll('.layout-switch-btn').forEach(btn => {
+        btn.textContent = isMobile ? '桌面版' : '手机版';
+      });
+
+      if (isMobile) {
+        setSheetState(currentSheetState || 'half');
+      }
+
+      if (map) {
+        setTimeout(() => map.invalidateSize(), 300);
+      }
+    }
+
+    function toggleLayoutMode() {
+      const currentlyMobile = document.body.classList.contains('is-mobile');
+      manualMode = currentlyMobile ? 'desktop' : 'mobile';
+      applyLayoutMode();
+      showToast(currentlyMobile ? '已切换至桌面横屏分栏模式' : '已切换至手机竖屏抽屉模式');
+    }
+
+    function toggleDesktopSidebar() {
+      const sidebar = document.getElementById('desktopSidebar');
+      const btn = document.getElementById('desktopCollapseBtn');
+      const collapsed = sidebar.classList.toggle('collapsed');
+      btn.textContent = collapsed ? '▶' : '◀';
+      setTimeout(() => map && map.invalidateSize(), 300);
+    }
+
+    // 破缓存强制刷新，确保手机 PWA 第一时间同步 GitHub Pages 最新版本
+    function forceRefreshApp() {
+      showToast('正在拉取最新版本...');
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', Date.now());
+        window.location.replace(url.toString());
+      } catch (e) {
+        window.location.reload();
+      }
+    }
+
+    // =========================================================================
+    // 4. 手机模式三段抽拉底栏 (peek: 15% / half: 46% / full: 82%)
+    // =========================================================================
+    const SHEET_HEIGHT_VH = 82;
+    const SNAP_VISIBLE_VH = {
+      peek: 15,
+      half: 46,
+      full: 82
+    };
+    let currentSheetState = 'half';
+    let lastTouchEndTime = 0;
+
+    function getTranslateYForState(state) {
+      const visiblePx = (SNAP_VISIBLE_VH[state] / 100) * window.innerHeight;
+      const sheetPx = (SHEET_HEIGHT_VH / 100) * window.innerHeight;
+      return Math.max(0, sheetPx - visiblePx);
+    }
+
+    function setSheetState(state) {
+      currentSheetState = state;
+      const sheet = document.getElementById('mobileBottomSheet');
+      if (!sheet) return;
+      sheet.classList.remove('dragging');
+      sheet.style.transform = `translateY(${getTranslateYForState(state)}px)`;
+
+      document.body.classList.remove('sheet-peek', 'sheet-half', 'sheet-full');
+      document.body.classList.add(`sheet-${state}`);
+
+      const hint = document.getElementById('sheetStateHint');
+      if (hint) {
+        hint.textContent = state === 'peek' ? '点击展开 ▲' : (state === 'full' ? '下拉收起 ▼' : '上下拖动 ↕');
+      }
+    }
+
+    function cycleSheetState() {
+      const next = currentSheetState === 'peek' ? 'half' : (currentSheetState === 'half' ? 'full' : 'peek');
+      setSheetState(next);
+    }
+
+    function initBottomSheetGestures() {
+      const sheet = document.getElementById('mobileBottomSheet');
+      const handle = document.getElementById('sheetHandleArea');
+      if (!sheet || !handle) return;
+
+      let startY = 0;
+      let startTranslateY = 0;
+      let currentTranslateY = 0;
+      let isDragging = false;
+      let hasMoved = false;
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        isDragging = true;
+        hasMoved = false;
+        startY = e.touches[0].clientY;
+        startTranslateY = getTranslateYForState(currentSheetState);
+        currentTranslateY = startTranslateY;
+        sheet.classList.add('dragging');
+      }, { passive: true });
+
+      handle.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const deltaY = e.touches[0].clientY - startY;
+        if (Math.abs(deltaY) > 6) hasMoved = true;
+
+        const maxTranslate = getTranslateYForState('peek');
+        currentTranslateY = Math.min(maxTranslate, Math.max(0, startTranslateY + deltaY));
+        sheet.style.transform = `translateY(${currentTranslateY}px)`;
+      }, { passive: true });
+
+      handle.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        lastTouchEndTime = Date.now();
+        sheet.classList.remove('dragging');
+
+        if (!hasMoved) {
+          cycleSheetState();
+          return;
+        }
+
+        // 就近吸附至 收起15% / 半屏46% / 全屏82%
+        const states = ['full', 'half', 'peek'];
+        let closest = 'half';
+        let minDiff = Infinity;
+        states.forEach(st => {
+          const diff = Math.abs(currentTranslateY - getTranslateYForState(st));
+          if (diff < minDiff) {
+            minDiff = diff;
+            closest = st;
+          }
+        });
+        setSheetState(closest);
+      });
+
+      // 兼容桌面鼠标点击把手切换档位（避免 iOS 触摸后触发幽灵 click）
+      handle.addEventListener('click', () => {
+        if (Date.now() - lastTouchEndTime < 450) return;
+        cycleSheetState();
+      });
+    }
+
+    // =========================================================================
+    // 5. 地图初始化、3 源免 Key 底图（无 OSM）与自动容灾
+    // =========================================================================
+    function createBasemapLayers() {
+      // 1. 谷歌中文（默认）
+      basemapLayers.google_cn = L.tileLayer(
+        'https://mt1.google.com/vt/lyrs=m&hl=zh-CN&x={x}&y={y}&z={z}',
+        { maxZoom: 20, attribution: '&copy; Google Maps' }
+      );
+      // 2. Esri街道（兜底容灾源）
+      basemapLayers.esri = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, crossOrigin: true, attribution: 'Tiles &copy; Esri' }
+      );
+      // 3. 卫星图（Esri World Imagery）
+      basemapLayers.satellite = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19, crossOrigin: true, attribution: 'Tiles &copy; Esri Imagery' }
+      );
+
+      // 自动容灾：若默认「谷歌中文」瓦片加载失败超过 3 次，自动无缝切至「Esri街道」
+      basemapLayers.google_cn.on('tileerror', () => {
+        if (currentBasemapKey !== 'google_cn' || hasFallbackTriggered) return;
+        googleTileErrors += 1;
+        if (googleTileErrors > 3) {
+          hasFallbackTriggered = true;
+          switchBasemap('esri');
+          showToast('谷歌底图加载受限，已自动切换至 Esri 街道图');
+        }
+      });
+    }
+
+    function switchBasemap(key) {
+      if (!basemapLayers[key] || !map) return;
+      Object.keys(basemapLayers).forEach(k => {
+        if (map.hasLayer(basemapLayers[k])) map.removeLayer(basemapLayers[k]);
+      });
+      basemapLayers[key].addTo(map);
+      currentBasemapKey = key;
+
+      document.querySelectorAll('.basemap-btn').forEach(btn => {
+        const active = btn.dataset.layer === key;
+        btn.classList.toggle('bg-[#1E3A5F]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+    }
+
+    function locateUser() {
+      if (!navigator.geolocation) {
+        showToast('当前设备浏览器不支持定位功能');
+        return;
+      }
+      showToast('正在获取您的当前位置...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          if (!userLocationMarker) {
+            const gpsIcon = L.divIcon({
+              className: '',
+              html: '<div class="gps-dot"></div>',
+              iconSize: [16, 16],
+              iconAnchor: [8, 8]
+            });
+            userLocationMarker = L.marker([latitude, longitude], { icon: gpsIcon, zIndexOffset: 1000 }).addTo(map);
+          } else {
+            userLocationMarker.setLatLng([latitude, longitude]);
+          }
+          map.flyTo([latitude, longitude], 15, { duration: 0.8 });
+          showToast('已定位至当前所在位置');
+        },
+        () => {
+          showToast('无法获取定位，请检查浏览器定位权限');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: false }).setView([-36.2, 147.8], 6);
+      createBasemapLayers();
+      switchBasemap('google_cn');
+
+      TRIP_DATA.days.forEach(day => {
+        const group = L.layerGroup();
+        dayLayerGroups[day.id] = group;
+
+        // 1) 渲染每天的序号 / 酒店 / 餐厅标注
+        day.stops.forEach((stop, idx) => {
+          let html = '';
+          let size = [26, 26];
+          if (stop.type === 'hotel') {
+            html = `<div class="map-pin hotel-pin" title="已确认酒店">🏠</div>`;
+            size = [28, 28];
+          } else if (stop.type === 'dining') {
+            html = `<div class="map-pin dining-pin" title="已预订餐厅">★</div>`;
+            size = [28, 28];
+          } else {
+            html = `<div class="map-pin" style="background:${day.color}">${idx + 1}</div>`;
+          }
+
+          const icon = L.divIcon({
+            className: '',
+            html,
+            iconSize: size,
+            iconAnchor: [size[0] / 2, size[1] / 2],
+            popupAnchor: [0, -15]
+          });
+
+          const marker = L.marker([stop.lat, stop.lng], { icon });
+          marker.bindPopup(createPopupHtml(day, stop, idx), { maxWidth: 276 });
+          marker.on('click', () => highlightStopCard(day.id, idx, true));
+          marker.addTo(group);
+
+          markerMap[`${day.id}-${idx}`] = marker;
+        });
+
+        // 2) 分段绘制路线：自驾段请求 OSRM 真实公路实线（失败静默降级折线），非自驾段虚线
+        (day.segments || []).forEach((seg, segIdx) => {
+          const sliceStops = day.stops.slice(seg.from, seg.to + 1);
+          if (sliceStops.length < 2) return;
+
+          const isDrive = seg.mode === 'drive';
+          const straightCoords = sliceStops.map(s => [s.lat, s.lng]);
+          const polyline = L.polyline(straightCoords, {
+            color: day.color,
+            weight: isDrive ? 4 : 3,
+            opacity: isDrive ? 0.9 : 0.78,
+            dashArray: isDrive ? null : '6, 8'
+          }).addTo(group);
+
+          if (isDrive) {
+            const cacheKey = `${day.id}-seg-${segIdx}`;
+            fetchOsrmRoute(cacheKey, sliceStops).then(roadCoords => {
+              if (roadCoords && roadCoords.length > 1) {
+                polyline.setLatLngs(roadCoords);
+              }
+            });
+          }
+        });
+
+        group.addTo(map);
+      });
+
+      fitAllMarkers();
+    }
+
+    // 请求 OSRM 公共路网接口（带 7 秒超时与静默降级）
+    async function fetchOsrmRoute(cacheKey, stops) {
+      if (osrmCache.has(cacheKey)) return osrmCache.get(cacheKey);
+      const lsKey = 'osrm:' + cacheKey + ':' + stops.map(s => s.lat.toFixed(4) + ',' + s.lng.toFixed(4)).join('|');
+      try {
+        const saved = localStorage.getItem(lsKey);
+        if (saved) { const c = JSON.parse(saved); osrmCache.set(cacheKey, c); return c; }
+      } catch (e) {}
+      const coordStr = stops.map(s => `${s.lng},${s.lat}`).join(';');
+      const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json.code === 'Ok' && json.routes && json.routes[0] && json.routes[0].geometry) {
+          const coords = json.routes[0].geometry.coordinates.map(pt => [pt[1], pt[0]]);
+          osrmCache.set(cacheKey, coords);
+          try { localStorage.setItem(lsKey, JSON.stringify(coords)); } catch (e) {}
+          return coords;
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+      return null;
+    }
+
+    function createPopupHtml(day, stop, idx) {
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`;
+      let badgeBg = day.color;
+      let badgeText = `${day.id} · 第 ${idx + 1} 站`;
+      if (stop.type === 'hotel') {
+        badgeBg = '#059669';
+        badgeText = `${day.id} · 已确认酒店`;
+      } else if (stop.type === 'dining') {
+        badgeBg = '#D97706';
+        badgeText = `${day.id} · 已预订餐厅`;
+      }
+
+      return `
+        <div class="p-3.5 bg-white">
+          <div class="flex items-center justify-between gap-2 mb-1.5 pr-4">
+            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background:${badgeBg}">${badgeText}</span>
+            <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
+          </div>
+          <div class="text-sm font-bold text-[#1E3A5F] leading-snug mb-1.5">${stop.name}</div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">${stop.note}</p>
+          <a
+            href="${gmapsUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block w-full text-center py-2 px-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold no-underline transition-colors"
+          >
+            在 Google Maps 中导航
+          </a>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 列表渲染、日期筛选与地图双向联动
+    // =========================================================================
+    function renderDayPills() {
+      const items = [{ id: 'ALL', label: '全部' }, ...TRIP_DATA.days.map(d => ({ id: d.id, label: d.id }))];
+
+      // 桌面端两行整齐排列（5列 × 2行）
+      const desktopBox = document.getElementById('desktopDayPills');
+      desktopBox.innerHTML = items.map(item => {
+        const active = activeDay === item.id;
+        const cls = active
+          ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm'
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300 hover:text-[#1E3A5F]';
+        return `<button type="button" onclick="selectDay('${item.id}')" class="py-1 px-1 rounded-full border text-xs font-semibold text-center transition-all ${cls}">${item.label}</button>`;
+      }).join('');
+
+      // 手机端横向滑动胶囊
+      const mobileBox = document.getElementById('mobileDayPills');
+      mobileBox.innerHTML = items.map(item => {
+        const active = activeDay === item.id;
+        const cls = active
+          ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200';
+        return `<button type="button" onclick="selectDay('${item.id}')" class="px-3 py-1 rounded-full border text-xs font-semibold flex-shrink-0 transition-all ${cls}">${item.label}</button>`;
+      }).join('');
+    }
+
+    function buildDayCardsHtml(daysToShow) {
+      return daysToShow.map(day => {
+        const hotelHtml = day.hotel
+          ? `<div class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mb-2">
+               <span>🏠</span><span>${day.hotel}</span>
+             </div>`
+          : '';
+
+        return `
+          <section class="space-y-2.5">
+            <div class="bg-slate-50/95 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[11.5px] font-bold text-white" style="background:${day.color}">${day.id} · ${day.date}</span>
+                <span class="text-[11px] font-medium text-slate-500 text-right">${day.transport}</span>
+              </div>
+              <h2 class="text-sm font-bold text-[#1E3A5F] mb-1.5">${day.title}</h2>
+              ${hotelHtml}
+              <div class="text-[11.5px] leading-relaxed text-amber-900 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
+                ${day.alert}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${day.stops.map((stop, idx) => {
+                let badgeClass = 'rounded-full';
+                let badgeStyle = `background:${day.color}`;
+                let badgeContent = `${idx + 1}`;
+                if (stop.type === 'hotel') {
+                  badgeClass = 'rounded-md bg-emerald-600';
+                  badgeStyle = '';
+                  badgeContent = '🏠';
+                } else if (stop.type === 'dining') {
+                  badgeClass = 'rounded-full bg-amber-600';
+                  badgeStyle = '';
+                  badgeContent = '★';
+                }
+
+                return `
+                  <div
+                    data-stop-key="${day.id}-${idx}"
+                    onclick="focusStop('${day.id}', ${idx})"
+                    class="stop-card flex items-start gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-slate-300 active:bg-slate-50 transition-all"
+                  >
+                    <div class="w-6 h-6 flex items-center justify-center flex-shrink-0 mt-0.5 text-white text-[11.5px] font-bold ${badgeClass}" style="${badgeStyle}">
+                      ${badgeContent}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <div class="text-[13px] font-semibold text-slate-800 leading-snug">${stop.name}</div>
+                        <div class="text-[11px] font-semibold text-[#1E3A5F] whitespace-nowrap flex-shrink-0">${stop.time}</div>
+                      </div>
+                      <p class="text-[11.5px] text-slate-500 leading-relaxed mt-0.5">${stop.note}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderLists() {
+      const daysToShow = activeDay === 'ALL' ? TRIP_DATA.days : TRIP_DATA.days.filter(d => d.id === activeDay);
+      const html = buildDayCardsHtml(daysToShow);
+
+      document.getElementById('desktopSidebarBody').innerHTML = html;
+      document.getElementById('mobileSheetBody').innerHTML = html;
+
+      // 更新手机底栏顶部摘要
+      const titleEl = document.getElementById('sheetHeaderTitle');
+      const subEl = document.getElementById('sheetHeaderSub');
+      if (activeDay === 'ALL') {
+        titleEl.textContent = '全部 9 天行程（老大 & 老二）';
+        subEl.textContent = '已确认 6 家酒店 · 12/26 Whalebridge 已预订';
+      } else {
+        const d = daysToShow[0];
+        titleEl.textContent = `${d.id} · ${d.date} ${d.title}`;
+        subEl.textContent = d.hotel ? `🏠 ${d.hotel}` : d.alert;
+      }
+    }
+
+    function selectDay(dayId) {
+      activeDay = dayId;
+      renderDayPills();
+      renderLists();
+      document.getElementById('desktopSidebarBody').scrollTop = 0;
+      document.getElementById('mobileSheetBody').scrollTop = 0;
+
+      TRIP_DATA.days.forEach(d => {
+        const group = dayLayerGroups[d.id];
+        if (!group) return;
+        const show = (dayId === 'ALL' || d.id === dayId);
+        if (show && !map.hasLayer(group)) group.addTo(map);
+        else if (!show && map.hasLayer(group)) map.removeLayer(group);
+      });
+
+      if (dayId === 'ALL') {
+        fitAllMarkers();
+      } else {
+        const target = TRIP_DATA.days.find(d => d.id === dayId);
+        if (target && target.stops.length > 0) {
+          const bounds = L.latLngBounds(target.stops.map(s => [s.lat, s.lng]));
+          const padBottom = document.body.classList.contains('is-mobile') ? Math.round(window.innerHeight * 0.48) : 60;
+          map.flyToBounds(bounds, {
+            paddingTopLeft: [40, 128],
+            paddingBottomRight: [40, padBottom],
+            maxZoom: 14,
+            duration: 0.75
+          });
+        }
+      }
+    }
+
+    function fitAllMarkers() {
+      const pts = [];
+      TRIP_DATA.days.forEach(d => d.stops.forEach(s => pts.push([s.lat, s.lng])));
+      if (pts.length > 0) {
+        const padBottom = document.body.classList.contains('is-mobile') ? Math.round(window.innerHeight * 0.45) : 55;
+        map.flyToBounds(L.latLngBounds(pts), {
+          paddingTopLeft: [40, 120],
+          paddingBottomRight: [40, padBottom],
+          duration: 0.8
+        });
+      }
+    }
+
+    function focusStop(dayId, idx) {
+      const day = TRIP_DATA.days.find(d => d.id === dayId);
+      if (!day || !day.stops[idx]) return;
+      const stop = day.stops[idx];
+      const marker = markerMap[`${dayId}-${idx}`];
+
+      // 若目标当天被隐藏则自动切回显示
+      if (activeDay !== 'ALL' && activeDay !== dayId) {
+        selectDay(dayId);
+      }
+
+      // 手机模式下点击任意地点卡片，自动将抽屉收起至 15% 露出地图与弹窗
+      if (document.body.classList.contains('is-mobile')) {
+        setSheetState('peek');
+      }
+
+      highlightStopCard(dayId, idx, false);
+      map.flyTo([stop.lat, stop.lng], 15, { duration: 0.7 });
+      setTimeout(() => {
+        if (marker) marker.openPopup();
+      }, 360);
+    }
+
+    function highlightStopCard(dayId, idx, scrollIntoView = true) {
+      const key = `${dayId}-${idx}`;
+      document.querySelectorAll('.stop-card').forEach(el => {
+        const match = el.dataset.stopKey === key;
+        el.classList.toggle('border-[#1E3A5F]', match);
+        el.classList.toggle('bg-blue-50/70', match);
+        el.classList.toggle('ring-2', match);
+        el.classList.toggle('ring-[#1E3A5F]/15', match);
+        if (match && scrollIntoView) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+
+    function flyToRegion(regionKey) {
+      const bounds = TRIP_DATA.regions[regionKey];
+      if (!bounds) return;
+
+      if (activeDay !== 'ALL') {
+        activeDay = 'ALL';
+        renderDayPills();
+        renderLists();
+        TRIP_DATA.days.forEach(d => {
+          if (!map.hasLayer(dayLayerGroups[d.id])) dayLayerGroups[d.id].addTo(map);
+        });
+      }
+
+      const padBottom = document.body.classList.contains('is-mobile') ? Math.round(window.innerHeight * 0.45) : 55;
+      map.flyToBounds(bounds, {
+        paddingTopLeft: [40, 128],
+        paddingBottomRight: [40, padBottom],
+        duration: 0.75
+      });
+    }
+
+    // 非侵入式轻提示
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 7. 启动入口
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaAssets();
+      renderDayPills();
+      renderLists();
+      applyLayoutMode(); // 先确定手机/桌面布局，再初始化地图，否则手机首屏会算错缩放级别
+      initMap();
+      initBottomSheetGestures();
+    });
+
+    window.addEventListener('resize', () => {
+      applyLayoutMode();
+      if (document.body.classList.contains('is-mobile')) {
+        setSheetState(currentSheetState);
+      }
+    });
+  </script>
+</body>
+</html>
