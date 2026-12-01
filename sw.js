@@ -1,5 +1,5 @@
 // 改了 index.html 后把版本号 +1，手机端下次联网打开就会更新
-const VERSION = 'v5.4-1';
+const VERSION = 'v5.5-1';
 const SHELL = `shell-${VERSION}`;
 const TILES = 'tiles';
 const MAX_TILES = 3000;
@@ -17,7 +17,12 @@ self.addEventListener('activate', e => {
 
 const isTile = url => /mt\d\.google\.com\/vt|arcgisonline\.com\/ArcGIS\/rest\/services/.test(url);
 
+// 节流：最多 60 秒清理一次（之前每存一张瓦片都遍历整个缓存，越用越卡）
+let lastTrim = 0;
 async function trimTiles() {
+  const now = Date.now();
+  if (now - lastTrim < 60000) return;
+  lastTrim = now;
   const c = await caches.open(TILES);
   const keys = await c.keys();
   for (let i = 0; i < keys.length - MAX_TILES; i++) await c.delete(keys[i]);

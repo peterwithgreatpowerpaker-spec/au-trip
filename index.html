@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲 8 天行程地图 V5.4（iOS PWA 双模式极简版）</title>
+  <title>澳洲 8 天行程地图 V5.5（iOS PWA 双模式极简版）</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -226,9 +226,9 @@
       top: calc(72px + var(--safe-top));
       z-index: 540;
       display: flex;
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 8px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       transition: opacity 0.2s ease;
     }
     body.is-mobile #mapControlsStack {
@@ -239,9 +239,9 @@
       pointer-events: none;
     }
     .ctrl-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -290,8 +290,8 @@
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程 · 老大 &amp; 老二</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.4</span>
+              <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.5</span>
             </div>
             <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/19–12/27 · 8 天双城自驾</p>
           </div>
@@ -351,8 +351,8 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
-            <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程 · 老大 &amp; 老二</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.4</span>
+            <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.5</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -390,17 +390,20 @@
       <div id="mapControlsStack">
         <div class="relative">
           <button id="layersBtn" type="button" class="ctrl-btn" onclick="toggleLayerMenu(event)" aria-label="切换地图图层" title="切换地图图层">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 13.5 10 5.5 10-5.5"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 13.5 10 5.5 10-5.5"/></svg>
           </button>
-          <div id="layerMenu" class="hidden absolute right-0 top-[50px] w-36 p-1.5 bg-white rounded-xl border border-slate-200 shadow-xl flex-col gap-1">
+          <div id="layerMenu" class="hidden absolute right-[44px] top-0 w-36 p-1.5 bg-white rounded-xl border border-slate-200 shadow-xl flex-col gap-1">
             <div class="px-2 pt-1 pb-1 text-[10.5px] font-semibold text-slate-400">地图图层</div>
             <button type="button" data-layer="google_cn" onclick="pickLayer('google_cn')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">谷歌中文（高清）</button>
             <button type="button" data-layer="esri" onclick="pickLayer('esri')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">Esri 街道</button>
             <button type="button" data-layer="satellite" onclick="pickLayer('satellite')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">卫星图</button>
           </div>
         </div>
+        <button id="todayBtn" type="button" class="ctrl-btn" onclick="jumpToToday()" aria-label="跳转到今天的行程" title="今天">
+          <span class="text-[11px] font-bold leading-none">今天</span>
+        </button>
         <button id="gpsBtn" type="button" class="ctrl-btn" onclick="locateUser()" aria-label="定位我的当前位置" title="定位我的当前位置">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         </button>
       </div>
 
@@ -423,7 +426,7 @@
       >
         <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-2"></div>
         <div class="flex items-center justify-between gap-2">
-          <div id="sheetHeaderTitle" class="text-[14px] font-bold text-[#1E3A5F] truncate">全部 9 天行程（老大 &amp; 老二）</div>
+          <div id="sheetHeaderTitle" class="text-[14px] font-bold text-[#1E3A5F] truncate">全部 9 天行程</div>
           <span id="sheetStateHint" class="text-[11px] font-medium text-slate-400 flex-shrink-0">上下拖动 ↕</span>
         </div>
         <div id="sheetHeaderSub" class="text-[11.5px] text-emerald-700 font-medium truncate mt-0.5">
@@ -842,17 +845,17 @@
       // 1. 谷歌中文（默认）
       basemapLayers.google_cn = L.tileLayer(
         'https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&gl=AU&scale=2&x={x}&y={y}&z={z}',
-        { maxZoom: 20, subdomains: '0123', attribution: '&copy; Google Maps' }
+        { maxZoom: 20, subdomains: '0123', updateWhenIdle: false, keepBuffer: 4, attribution: '&copy; Google Maps' }
       );
       // 2. Esri街道（兜底容灾源）
       basemapLayers.esri = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 19, crossOrigin: true, attribution: 'Tiles &copy; Esri' }
+        { maxZoom: 19, crossOrigin: true, updateWhenIdle: false, keepBuffer: 4, attribution: 'Tiles &copy; Esri' }
       );
       // 3. 卫星图（Esri World Imagery）
       basemapLayers.satellite = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 20, maxNativeZoom: 19, detectRetina: true, crossOrigin: true, attribution: 'Tiles &copy; Esri Imagery' }
+        { maxZoom: 20, maxNativeZoom: 19, detectRetina: true, crossOrigin: true, updateWhenIdle: false, keepBuffer: 4, attribution: 'Tiles &copy; Esri Imagery' }
       );
 
       // 自动容灾：若默认「谷歌中文」瓦片加载失败超过 3 次，自动无缝切至「Esri街道」
@@ -882,6 +885,17 @@
         btn.classList.toggle('text-slate-700', !active);
         btn.classList.toggle('hover:bg-slate-100', !active);
       });
+    }
+
+    // 今天：按手机本地日期匹配行程日（12/19 → D1 …），不在行程期间则不响应
+    function jumpToToday() {
+      const now = new Date();
+      const key = `${now.getMonth() + 1}/${now.getDate()}`;
+      if (now.getFullYear() !== 2026) return;
+      const day = TRIP_DATA.days.find(d => d.date.split(' ')[0] === key);
+      if (!day) return;
+      selectDay(day.id);
+      if (document.body.classList.contains('is-mobile')) setSheetState('half');
     }
 
     function toggleLayerMenu(e) {
@@ -1167,7 +1181,7 @@
       const titleEl = document.getElementById('sheetHeaderTitle');
       const subEl = document.getElementById('sheetHeaderSub');
       if (activeDay === 'ALL') {
-        titleEl.textContent = '全部 9 天行程（老大 & 老二）';
+        titleEl.textContent = '全部 9 天行程';
         subEl.textContent = '已确认 6 家酒店 · 12/26 Whalebridge 已预订';
       } else {
         const d = daysToShow[0];
