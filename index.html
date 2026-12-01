@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲 8 天行程地图 V5.5（iOS PWA 双模式极简版）</title>
+  <title>澳洲 8 天行程地图 V5.6（iOS PWA 双模式极简版）</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -49,6 +49,33 @@
       background: #E2E8F0;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       Liquid Glass 风格（Web 近似）：模糊 + 提饱和 + 边缘高光 + 柔和投影
+       iOS Safari 不支持 SVG 折射滤镜，只实现能在 iPhone 上生效的部分；
+       文字多的面板用更高不透明度保证可读；系统开启「降低透明度」时自动变实色
+       ===================================================================== */
+    .glass {
+      background: rgba(255, 255, 255, 0.58);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      backdrop-filter: blur(24px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -0.5px 0 rgba(15, 23, 42, 0.06),
+        0 10px 30px rgba(15, 23, 42, 0.14),
+        0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.78);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .glass, .glass-strong, #mobileBottomSheet, .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+        background: rgba(255, 255, 255, 0.98) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
     }
 
     /* 隐藏横向滚动条但保持惯性滑动 */
@@ -126,15 +153,18 @@
        ===================================================================== */
     #mobileBottomSheet {
       position: fixed;
-      left: 0;
-      right: 0;
+      left: 8px;
+      right: 8px;
       top: calc(var(--app-h) * 0.18);
       height: calc(var(--app-h) * 0.82);
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 20px 20px 0 0;
-      box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.74);
+      -webkit-backdrop-filter: blur(30px) saturate(185%);
+      backdrop-filter: blur(30px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.8);
+      border-radius: 30px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 -6px 30px rgba(15, 23, 42, 0.16);
       z-index: 650;
       flex-direction: column;
       will-change: transform;
@@ -198,10 +228,18 @@
 
     /* Leaflet 弹窗定制 */
     .leaflet-popup-content-wrapper {
-      border-radius: 14px !important;
+      border-radius: 22px !important;
       padding: 0 !important;
       overflow: hidden;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22) !important;
+      background: rgba(255, 255, 255, 0.82) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      backdrop-filter: blur(26px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 14px 34px rgba(15, 23, 42, 0.2) !important;
+    }
+    .leaflet-popup-tip {
+      background: rgba(255, 255, 255, 0.82) !important;
+      box-shadow: none !important;
     }
     .leaflet-popup-content {
       margin: 0 !important;
@@ -238,20 +276,29 @@
       opacity: 0;
       pointer-events: none;
     }
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      width: 42px;
+      border-radius: 21px;
+      overflow: hidden;
+    }
     .ctrl-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 42px;
+      height: 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      color: #1E3A5F;
-      transition: transform 0.12s ease;
+      background: transparent;
+      color: #1C1C1E;
+      transition: background-color 0.15s ease;
     }
-    .ctrl-btn:active { transform: scale(0.93); }
+    .ctrl-btn:active { background: rgba(15, 23, 42, 0.08); }
+    .ctrl-sep {
+      height: 0.5px;
+      margin: 0 10px;
+      background: rgba(15, 23, 42, 0.16);
+    }
     .ctrl-btn.locating svg { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -291,7 +338,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.5</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.6</span>
             </div>
             <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/19–12/27 · 8 天双城自驾</p>
           </div>
@@ -332,7 +379,7 @@
       <!-- 桌面模式：右上角 4 个区域快捷视角按钮 -->
       <div
         id="desktopRegionBar"
-        class="absolute right-3.5 z-[520] items-center gap-1 bg-white/95 backdrop-blur-md p-1.5 rounded-xl border border-slate-200/90 shadow-lg"
+        class="glass absolute right-3.5 z-[520] items-center gap-1 p-1.5 rounded-2xl"
         style="top: calc(14px + var(--safe-top));"
       >
         <button type="button" onclick="flyToRegion('melbourne')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F] whitespace-nowrap transition-colors">墨尔本市区</button>
@@ -344,21 +391,21 @@
       <!-- 手机竖屏模式：顶部毛玻璃悬浮栏（安全区适配） -->
       <div
         id="mobileTopBar"
-        class="fixed top-0 left-0 right-0 z-[560] flex-col gap-1.5 px-3 pb-2 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm"
-        style="padding-top: calc(8px + var(--safe-top));"
+        class="glass fixed left-2 right-2 z-[560] flex-col gap-1.5 px-3 pt-2.5 pb-2 rounded-[24px]"
+        style="top: calc(4px + var(--safe-top));"
       >
         <!-- 第一行：标题 + 模式切换 + 刷新 -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
             <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.5</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.6</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
               type="button"
               onclick="toggleLayoutMode()"
-              class="layout-switch-btn px-2.5 py-1 rounded-lg bg-slate-100 active:bg-slate-200 text-[11px] font-semibold text-[#1E3A5F] transition-colors whitespace-nowrap"
+              class="layout-switch-btn px-2.5 py-1 rounded-full bg-white/65 active:bg-white text-[11px] font-semibold text-[#1E3A5F] border border-white/80 transition-colors whitespace-nowrap"
             >
               桌面版
             </button>
@@ -366,7 +413,7 @@
               type="button"
               onclick="forceRefreshApp()"
               aria-label="刷新页面"
-              class="w-7 h-7 rounded-lg bg-slate-100 active:bg-slate-200 flex items-center justify-center text-sm font-bold text-[#1E3A5F] transition-colors"
+              class="w-7 h-7 rounded-full bg-white/65 active:bg-white border border-white/80 flex items-center justify-center text-sm font-bold text-[#1E3A5F] transition-colors"
             >
               ↻
             </button>
@@ -379,38 +426,40 @@
         <!-- 第三行：4 大区域快捷切换 -->
         <div class="h-scroll no-scrollbar flex items-center gap-1.5 overflow-x-auto">
           <span class="text-[10.5px] font-semibold text-slate-400 flex-shrink-0">区域:</span>
-          <button type="button" onclick="flyToRegion('melbourne')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">墨尔本市区</button>
-          <button type="button" onclick="flyToRegion('gor')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">大洋路</button>
-          <button type="button" onclick="flyToRegion('kiama')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">Kiama 海岸</button>
-          <button type="button" onclick="flyToRegion('sydney')" class="px-2 py-0.5 rounded-md bg-slate-100/90 active:bg-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">悉尼市区</button>
+          <button type="button" onclick="flyToRegion('melbourne')" class="px-2 py-0.5 rounded-full bg-white/60 active:bg-white text-[11px] font-medium text-slate-700 border border-white/70 whitespace-nowrap">墨尔本市区</button>
+          <button type="button" onclick="flyToRegion('gor')" class="px-2 py-0.5 rounded-full bg-white/60 active:bg-white text-[11px] font-medium text-slate-700 border border-white/70 whitespace-nowrap">大洋路</button>
+          <button type="button" onclick="flyToRegion('kiama')" class="px-2 py-0.5 rounded-full bg-white/60 active:bg-white text-[11px] font-medium text-slate-700 border border-white/70 whitespace-nowrap">Kiama 海岸</button>
+          <button type="button" onclick="flyToRegion('sydney')" class="px-2 py-0.5 rounded-full bg-white/60 active:bg-white text-[11px] font-medium text-slate-700 border border-white/70 whitespace-nowrap">悉尼市区</button>
         </div>
       </div>
 
       <!-- 右上角控件组：图层切换 + 定位（并排） -->
       <div id="mapControlsStack">
-        <div class="relative">
+        <div class="ctrl-group glass">
           <button id="layersBtn" type="button" class="ctrl-btn" onclick="toggleLayerMenu(event)" aria-label="切换地图图层" title="切换地图图层">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 13.5 10 5.5 10-5.5"/></svg>
           </button>
-          <div id="layerMenu" class="hidden absolute right-[44px] top-0 w-36 p-1.5 bg-white rounded-xl border border-slate-200 shadow-xl flex-col gap-1">
-            <div class="px-2 pt-1 pb-1 text-[10.5px] font-semibold text-slate-400">地图图层</div>
-            <button type="button" data-layer="google_cn" onclick="pickLayer('google_cn')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">谷歌中文（高清）</button>
-            <button type="button" data-layer="esri" onclick="pickLayer('esri')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">Esri 街道</button>
-            <button type="button" data-layer="satellite" onclick="pickLayer('satellite')" class="basemap-btn w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-semibold transition-colors">卫星图</button>
-          </div>
+          <div class="ctrl-sep"></div>
+          <button id="todayBtn" type="button" class="ctrl-btn" onclick="jumpToToday()" aria-label="跳转到今天的行程" title="今天">
+            <span class="text-[11px] font-bold leading-none">今天</span>
+          </button>
+          <div class="ctrl-sep"></div>
+          <button id="gpsBtn" type="button" class="ctrl-btn" onclick="locateUser()" aria-label="定位我的当前位置" title="定位我的当前位置">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>
+          </button>
         </div>
-        <button id="todayBtn" type="button" class="ctrl-btn" onclick="jumpToToday()" aria-label="跳转到今天的行程" title="今天">
-          <span class="text-[11px] font-bold leading-none">今天</span>
-        </button>
-        <button id="gpsBtn" type="button" class="ctrl-btn" onclick="locateUser()" aria-label="定位我的当前位置" title="定位我的当前位置">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        </button>
+        <div id="layerMenu" class="glass glass-strong hidden absolute right-[50px] top-0 w-40 p-1.5 rounded-[18px] flex-col gap-0.5">
+          <div class="px-2.5 pt-1 pb-1 text-[11px] font-semibold text-slate-500">地图图层</div>
+          <button type="button" data-layer="google_cn" onclick="pickLayer('google_cn')" class="basemap-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors">谷歌中文（高清）</button>
+          <button type="button" data-layer="esri" onclick="pickLayer('esri')" class="basemap-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors">Esri 街道</button>
+          <button type="button" data-layer="satellite" onclick="pickLayer('satellite')" class="basemap-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors">卫星图</button>
+        </div>
       </div>
 
       <!-- 顶部非侵入式状态提示条 -->
       <div
         id="toastBanner"
-        class="pointer-events-none opacity-0 transition-opacity duration-300 fixed left-1/2 -translate-x-1/2 z-[720] bg-slate-900/90 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg whitespace-nowrap"
+        class="pointer-events-none opacity-0 transition-opacity duration-300 fixed left-1/2 -translate-x-1/2 z-[720] bg-slate-900/75 backdrop-blur-xl text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg whitespace-nowrap"
         style="top: calc(var(--topbar-h) + 62px);"
       ></div>
     </main>
@@ -422,7 +471,7 @@
       <!-- 顶部抓手与当前日摘要（支持上下拖拽 + 点击切换档位） -->
       <div
         id="sheetHandleArea"
-        class="flex flex-col px-4 pt-2.5 pb-2.5 border-b border-slate-200/80 flex-shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
+        class="flex flex-col px-4 pt-2.5 pb-2.5 border-b border-slate-900/[0.06] flex-shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
       >
         <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-2"></div>
         <div class="flex items-center justify-between gap-2">
@@ -731,14 +780,14 @@
       document.documentElement.style.setProperty('--app-h', APP_H + 'px');
       const bar = document.getElementById('mobileTopBar');
       if (bar && bar.offsetHeight) {
-        document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+        document.documentElement.style.setProperty('--topbar-h', Math.round(bar.getBoundingClientRect().bottom) + 'px');
       }
     }
 
     // 弹窗自动平移时避开顶栏、右上角按钮与底部抽屉
     function updatePopupPadding() {
       const mobile = document.body.classList.contains('is-mobile');
-      const topPad = mobile ? (document.getElementById('mobileTopBar').offsetHeight + 62) : 70;
+      const topPad = mobile ? (document.getElementById('mobileTopBar').getBoundingClientRect().bottom + 60) : 70;
       const bottomPad = mobile ? Math.round(APP_H * SNAP_VISIBLE_VH.peek / 100) + 16 : 20;
       Object.values(markerMap).forEach(m => {
         const pop = m.getPopup && m.getPopup();
@@ -1052,7 +1101,6 @@
 
     function createPopupHtml(day, stop, idx) {
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`;
-      const appleUrl = `https://maps.apple.com/?daddr=${stop.lat},${stop.lng}&q=${encodeURIComponent(stop.name)}`;
       let badgeBg = day.color;
       let badgeText = `${day.id} · 第 ${idx + 1} 站`;
       if (stop.type === 'hotel') {
@@ -1064,19 +1112,15 @@
       }
 
       return `
-        <div class="p-3.5 bg-white">
+        <div class="p-4">
           <div class="flex items-center justify-between gap-2 mb-1.5 pr-4">
             <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background:${badgeBg}">${badgeText}</span>
             <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
           </div>
           <div class="text-sm font-bold text-[#1E3A5F] leading-snug mb-1.5">${stop.name}</div>
           <p class="text-xs text-slate-600 leading-relaxed mb-3">${stop.note}</p>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer"
-               class="nav-btn block text-center py-2 px-2 rounded-lg bg-[#2563EB] text-xs font-semibold">Google 导航</a>
-            <a href="${appleUrl}" target="_blank" rel="noopener noreferrer"
-               class="nav-btn block text-center py-2 px-2 rounded-lg bg-slate-900 text-xs font-semibold">Apple 地图</a>
-          </div>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer"
+             class="nav-btn block text-center py-2.5 rounded-full bg-[#007AFF] text-[13px] font-semibold">在 Google Maps 中导航</a>
         </div>
       `;
     }
@@ -1103,7 +1147,7 @@
         const active = activeDay === item.id;
         const cls = active
           ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm'
-          : 'bg-white text-slate-600 border-slate-200';
+          : 'bg-white/65 text-slate-700 border-white/80';
         return `<button type="button" onclick="selectDay('${item.id}')" class="px-3 py-1 rounded-full border text-xs font-semibold flex-shrink-0 transition-all ${cls}">${item.label}</button>`;
       }).join('');
     }
@@ -1118,7 +1162,7 @@
 
         return `
           <section class="space-y-2.5">
-            <div class="bg-slate-50/95 border border-slate-200 rounded-xl p-3">
+            <div class="bg-white/70 border border-white/80 rounded-2xl p-3 shadow-sm">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span class="inline-block px-2 py-0.5 rounded-md text-[11.5px] font-bold text-white" style="background:${day.color}">${day.id} · ${day.date}</span>
                 <span class="text-[11px] font-medium text-slate-500 text-right">${day.transport}</span>
@@ -1149,7 +1193,7 @@
                   <div
                     data-stop-key="${day.id}-${idx}"
                     onclick="focusStop('${day.id}', ${idx})"
-                    class="stop-card flex items-start gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-slate-300 active:bg-slate-50 transition-all"
+                    class="stop-card flex items-start gap-2.5 p-2.5 bg-white/80 border border-white/90 rounded-2xl shadow-sm cursor-pointer hover:border-slate-300 active:bg-white transition-all"
                   >
                     <div class="w-6 h-6 flex items-center justify-center flex-shrink-0 mt-0.5 text-white text-[11.5px] font-bold ${badgeClass}" style="${badgeStyle}">
                       ${badgeContent}
