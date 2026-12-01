@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲 8 天行程地图 V5.6（iOS PWA 双模式极简版）</title>
+  <title>澳洲 8 天行程地图 V5.7（iOS PWA 双模式极简版）</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -178,7 +178,30 @@
     /* =====================================================================
        地图标记与弹窗样式
        ===================================================================== */
+    /* 触感反馈：透明的系统开关覆盖在可点元素上，手指真实点到开关 → iOS 触发 Taptic 震动 */
+    .haptic-hit {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      margin: 0;
+      cursor: pointer;
+      border-radius: inherit;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .haptic-hit input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .map-pin {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -338,7 +361,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.6</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.7</span>
             </div>
             <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/19–12/27 · 8 天双城自驾</p>
           </div>
@@ -399,7 +422,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
             <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.6</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.7</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -691,6 +714,35 @@
     // =========================================================================
     // 3. 全局状态与双模式布局切换（<=768px 自动手机竖屏，支持手动切换）
     // =========================================================================
+    // =========================================================================
+    // 触感反馈（iOS：透明 switch 覆盖层；Android：navigator.vibrate）
+    // =========================================================================
+    const HAPTIC_HTML = '<label class="haptic-hit" aria-hidden="true"><input type="checkbox" switch tabindex="-1" onclick="event.stopPropagation()"></label>';
+    const HAPTIC_TARGETS = 'button, .stop-card, .nav-btn, .leaflet-popup-close-button';
+
+    function armHaptics(root) {
+      (root || document).querySelectorAll(HAPTIC_TARGETS).forEach(el => {
+        if (el.dataset.haptic === '1' || el.closest('#sheetHandleArea')) return;
+        el.dataset.haptic = '1';
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        el.insertAdjacentHTML('beforeend', HAPTIC_HTML);
+      });
+    }
+
+    // 捕获阶段：拦截开关自身的点击（避免宿主按钮被触发两次），并处理链接跳转
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.matches('.haptic-hit input')) { e.stopPropagation(); return; }
+      const hit = t.closest('.haptic-hit');
+      if (!hit) return;
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+      const a = hit.closest('a[href]');
+      if (a && !a.classList.contains('leaflet-popup-close-button')) {
+        window.open(a.href, a.getAttribute('target') || '_self', 'noopener');
+      }
+    }, true);
+
     let map;
     let activeDay = 'ALL';
     let manualMode = null; // null=自动 | 'mobile' | 'desktop'
@@ -1014,13 +1066,13 @@
           let html = '';
           let size = [26, 26];
           if (stop.type === 'hotel') {
-            html = `<div class="map-pin hotel-pin" title="已确认酒店">🏠</div>`;
+            html = `<div class="map-pin hotel-pin" title="已确认酒店">🏠${HAPTIC_HTML}</div>`;
             size = [28, 28];
           } else if (stop.type === 'dining') {
-            html = `<div class="map-pin dining-pin" title="已预订餐厅">★</div>`;
+            html = `<div class="map-pin dining-pin" title="已预订餐厅">★${HAPTIC_HTML}</div>`;
             size = [28, 28];
           } else {
-            html = `<div class="map-pin" style="background:${day.color}">${idx + 1}</div>`;
+            html = `<div class="map-pin" style="background:${day.color}">${idx + 1}${HAPTIC_HTML}</div>`;
           }
 
           const icon = L.divIcon({
@@ -1150,6 +1202,7 @@
           : 'bg-white/65 text-slate-700 border-white/80';
         return `<button type="button" onclick="selectDay('${item.id}')" class="px-3 py-1 rounded-full border text-xs font-semibold flex-shrink-0 transition-all ${cls}">${item.label}</button>`;
       }).join('');
+      armHaptics(document.getElementById('desktopDayPills')); armHaptics(document.getElementById('mobileDayPills'));
     }
 
     function buildDayCardsHtml(daysToShow) {
@@ -1232,6 +1285,7 @@
         titleEl.textContent = `${d.id} · ${d.date} ${d.title}`;
         subEl.textContent = d.hotel ? `🏠 ${d.hotel}` : d.alert;
       }
+      armHaptics(document.getElementById('desktopSidebarBody')); armHaptics(document.getElementById('mobileSheetBody'));
     }
 
     function selectDay(dayId) {
@@ -1407,6 +1461,8 @@
       initMap();
       initBottomSheetGestures();
       initTouchGuards();
+      armHaptics(document);
+      map.on('popupopen', (e) => armHaptics(e.popup.getElement()));
       updatePopupPadding();
     });
 
