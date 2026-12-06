@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲 8 天行程地图 V5.7（iOS PWA 双模式极简版）</title>
+  <title>澳洲行程地图 V6.0</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -361,9 +361,9 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v5.7</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v6.0</span>
             </div>
-            <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/19–12/27 · 8 天双城自驾</p>
+            <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/23–12/30 · 悉尼 + 墨尔本双城自驾</p>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0">
             <button
@@ -422,7 +422,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
             <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v5.7</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v6.0</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -498,11 +498,11 @@
       >
         <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-2"></div>
         <div class="flex items-center justify-between gap-2">
-          <div id="sheetHeaderTitle" class="text-[14px] font-bold text-[#1E3A5F] truncate">全部 9 天行程</div>
+          <div id="sheetHeaderTitle" class="text-[14px] font-bold text-[#1E3A5F] truncate">全部 8 天行程</div>
           <span id="sheetStateHint" class="text-[11px] font-medium text-slate-400 flex-shrink-0">上下拖动 ↕</span>
         </div>
         <div id="sheetHeaderSub" class="text-[11.5px] text-emerald-700 font-medium truncate mt-0.5">
-          已确认 6 家酒店 · 12/26 Whalebridge 已预订
+          4 家酒店 6 晚已确认 · 12/26 Whalebridge 已预订
         </div>
       </div>
 
@@ -517,183 +517,170 @@
     // =========================================================================
     const TRIP_DATA = {
       regions: {
-        melbourne: [[-37.822, 144.954], [-37.804, 144.974]],
-        gor: [[-38.77, 142.96], [-38.31, 144.33]],
+        melbourne: [[-37.822, 144.950], [-37.805, 144.974]],
+        gor: [[-38.70, 143.05], [-38.20, 144.33]],
         kiama: [[-34.76, 150.80], [-33.94, 151.20]],
         sydney: [[-33.91, 151.18], [-33.84, 151.29]]
       },
       days: [
         {
+          id: 'D0',
+          date: '12/23 (三)',
+          title: '雅加达 → 悉尼（红眼航班）',
+          color: '#64748B',
+          transport: '国际直飞 约7h',
+          hotel: '机上过夜',
+          alert: '16:50 前到 CGK T3 值机托运；19:50 QF42 起飞，次日 06:45 落地 SYD T1。随身带 NAATI 驾照翻译件 + 驾照原件（两人都带，次日轮驾）',
+          segments: [],
+          stops: []
+        },
+        {
           id: 'D1',
-          date: '12/19 (六)',
-          title: '墨尔本市区',
-          color: '#2563EB',
-          transport: 'SkyBus + 步行',
-          hotel: 'Brady Apartment Hotel Hardware Lane (已确认)',
-          alert: '06:30 QF40 落地补觉，13:30 后出门刷 CBD 步行圈',
+          date: '12/24 (四)',
+          title: '平安夜：落地取车 → Kiama 当日往返',
+          color: '#7C3AED',
+          transport: '自驾第1天（SYD 同店取还）+ 打车',
+          hotel: 'Aiden Darling Harbour (已确认，连住3晚)',
+          alert: '红眼落地开 4h，必须双人轮驾，困了进服务区眯 20 分钟；15:00 在 Kiama 囤好圣诞节干粮；17:00 满油还车',
           segments: [
-            { mode: 'transit', from: 0, to: 5 }
+            { mode: 'transit', from: 0, to: 1 },
+            { mode: 'drive', from: 1, to: 7 },
+            { mode: 'transit', from: 7, to: 8 }
           ],
           stops: [
-            { name: 'Brady Apartment Hotel Hardware Lane', time: '08:30', type: 'hotel', lat: -37.8124544, lng: 144.9608555, note: '寄包回血，楼下 Hardware Lane 吃早午餐' },
-            { name: '弗林德斯街车站 Flinders Street Station', time: '13:30', type: 'spot', lat: -37.8182711, lng: 144.9670618, note: '打卡标志车站 & 市政厅新地铁站' },
-            { name: '圣保罗大教堂 St Paul\'s Cathedral', time: '14:15', type: 'spot', lat: -37.8169, lng: 144.9676, note: '弗林德斯街斜对面哥特教堂' },
-            { name: '霍西尔巷涂鸦街 Hosier Lane', time: '14:45', type: 'spot', lat: -37.8166, lng: 144.9691, note: '墨尔本标志街头艺术巷' },
-            { name: '皇家拱廊 Royal Arcade', time: '15:30', type: 'spot', lat: -37.8147, lng: 144.9642, note: '复古室内商业拱廊' },
-            { name: '维多利亚州立图书馆 State Library Victoria', time: '16:15', type: 'spot', lat: -37.8098, lng: 144.9652, note: '经典八角穹顶阅览室' }
+            { name: '悉尼机场 T1 落地', time: '06:45', type: 'spot', lat: -33.9352, lng: 151.1645, note: 'QF42 落地入境，喝浓咖啡吃早饭休整' },
+            { name: '悉尼机场 SYD 取车', time: '08:30', type: 'spot', lat: -33.950033, lng: 151.1816955, note: '同店取还免异地费；确认 e-Tag 过路费代扣' },
+            { name: '海崖大桥 Sea Cliff Bridge', time: '09:45', type: 'spot', lat: -34.2558, lng: 150.9736, note: '标志性跨海弯桥（车行+步行）' },
+            { name: '邦博采石场 Bombo Quarry', time: '10:45', type: 'spot', lat: -34.6525, lng: 150.8611, note: '黑色玄武岩地质奇观' },
+            { name: 'Kiama 喷水洞 Blowhole', time: '11:30', type: 'spot', lat: -34.6716, lng: 150.8631, note: '灯塔与海蚀喷水洞，镇上吃午饭' },
+            { name: 'Gerringong 海景坡道', time: '13:30', type: 'spot', lat: -34.7471752, lng: 150.8271155, note: '网红海景坡道；太累可直接略过早返' },
+            { name: 'Kiama 超市补给', time: '15:00', type: 'spot', lat: -34.6668176, lng: 150.8501313, note: '囤明天圣诞节干粮和水（全城停摆）；15:30 走 M1 返程' },
+            { name: '悉尼机场 SYD 满油还车', time: '17:00', type: 'spot', lat: -33.950033, lng: 151.1816955, note: '还车后打 Uber/出租车去酒店（约 A$45–55）' },
+            { name: 'Aiden Darling Harbour', time: '17:45', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '入住早睡，连住 3 晚' }
           ]
         },
         {
           id: 'D2',
-          date: '12/20 (日)',
-          title: '小火车 → 取车 → 托基',
-          color: '#0D9488',
-          transport: '火车 + 下午自驾',
-          hotel: 'The View on Grossmans (已确认)',
-          alert: '07:30 硬卡点早起坐火车；10:00-11:54 普芬比利已出票；14:00 Hertz 取车（周日16:00关门）',
-          segments: [
-            { mode: 'transit', from: 0, to: 2 }, // 火车往返与步行取车：虚线
-            { mode: 'drive', from: 2, to: 4 }    // Hertz 取车后自驾至托基/Anglesea：OSRM 实线
-          ],
-          stops: [
-            { name: '弗林德斯街车站出发', time: '07:30', type: 'spot', lat: -37.8182711, lng: 144.9670618, note: '坐 Belgrave 线火车约 1h20m' },
-            { name: '普芬比利小火车 Belgrave 站', time: '10:00', type: 'spot', lat: -37.909011, lng: 145.3552324, note: '10:00发车/11:54返，含大木栈桥（已出票 A$87）' },
-            { name: 'Hertz Franklin St 取车参考', time: '14:15', type: 'spot', lat: -37.807431, lng: 144.96244, note: '距酒店步行11分，周日16:00关门' },
-            { name: 'The View on Grossmans', time: '16:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: 'M1高速1h15m抵托基入住，带泳池停车位' },
-            { name: 'Anglesea Golf Club 看野生袋鼠', time: '17:00', type: 'spot', lat: -38.406027, lng: 144.1710269, note: '距托基15分，傍晚看成群野生灰袋鼠（可坐球车）' }
-          ]
-        },
-        {
-          id: 'D3',
-          date: '12/21 (一)',
-          title: '大洋路精华海岸线',
-          color: '#059669',
-          transport: '全天自驾',
-          hotel: 'GORGE Chocolates Tiny House (已确认)',
-          alert: '10:00 自然醒出发；阿波罗湾务必买好晚饭；十二门徒日落约 20:40',
-          segments: [
-            { mode: 'drive', from: 0, to: 5 }
-          ],
-          stops: [
-            { name: 'The View on Grossmans 出发', time: '10:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '睡到自然醒，靠海左侧轻松出发' },
-            { name: '大洋路纪念牌坊 Memorial Arch', time: '10:30', type: 'spot', lat: -38.4735, lng: 144.0846, note: '主路旁停5分钟打卡拍照' },
-            { name: '肯尼特河 Kennett River', time: '11:45', type: 'spot', lat: -38.6676568, lng: 143.8615896, note: 'Grey River Rd 桉树找野生考拉与鹦鹉' },
-            { name: '阿波罗湾 Apollo Bay', time: '13:00', type: 'spot', lat: -38.7551525, lng: 143.6675853, note: '吃午饭 + 超市买今晚简餐与明早早餐' },
-            { name: 'GORGE Chocolates Tiny House', time: '16:30', type: 'hotel', lat: -38.5953788, lng: 143.2016754, note: '先入住看羊驼休息，距十二门徒14分' },
-            { name: '十二门徒岩 Twelve Apostles', time: '19:00', type: 'spot', lat: -38.6621015, lng: 143.1050917, note: '守 20:40 黄金日落（需提前免费预约时段）' }
-          ]
-        },
-        {
-          id: 'D4',
-          date: '12/22 (二)',
-          title: '沙滩峡谷 → 奥特莱斯 → 机场',
-          color: '#D97706',
-          transport: '全天自驾',
-          hotel: 'ibis Styles Melbourne Airport (已确认)',
-          alert: '10:00 出发；最晚 13:45 离开 Timboon；DFO Essendon 18:00 闭馆',
-          segments: [
-            { mode: 'drive', from: 0, to: 5 }
-          ],
-          stops: [
-            { name: 'GORGE Chocolates Tiny House 退房', time: '10:00', type: 'hotel', lat: -38.5953788, lng: 143.2016754, note: '农场买手工巧克力、看羊驼' },
-            { name: '吉布森台阶 Gibson Steps', time: '10:15', type: 'spot', lat: -38.6681, lng: 143.1128, note: '下86级台阶到沙滩近看石柱，顺光人少' },
-            { name: '洛克阿德峡谷 Loch Ard Gorge', time: '11:15', type: 'spot', lat: -38.6458, lng: 143.0689, note: '下至峡谷海湾看海浪冲悬崖' },
-            { name: '廷布恩 Timboon 午餐', time: '12:25', type: 'spot', lat: -38.4842713, lng: 142.9790558, note: '威士忌酒厂午餐 + 手工冰淇淋，13:45 准时走' },
-            { name: 'DFO Essendon 奥特莱斯', time: '16:20', type: 'spot', lat: -37.7327529, lng: 144.9085675, note: '扫货至18:00闭馆，距机场10分钟' },
-            { name: 'ibis Styles Melbourne Airport', time: '18:15', type: 'hotel', lat: -37.670042, lng: 144.8488554, note: '机场加油还车入住，2024新开步行10分到T1' }
-          ]
-        },
-        {
-          id: 'D5',
-          date: '12/23 (三)',
-          title: '飞悉尼 → Kiama & Gerringong',
-          color: '#7C3AED',
-          transport: 'QF434 + 下午自驾',
-          hotel: 'Kiama Shores (已确认)',
-          alert: '08:30 步行去T1赶 10:00 QF434；12:15 SYD取车；建议今天下午完成骑车',
-          segments: [
-            { mode: 'drive', from: 0, to: 5 }
-          ],
-          stops: [
-            { name: '悉尼机场 SYD 取车', time: '12:15', type: 'spot', lat: -33.950033, lng: 151.1816955, note: 'QF434 11:25落地T3，下机直取南下' },
-            { name: '海崖大桥 Sea Cliff Bridge', time: '13:30', type: 'spot', lat: -34.2558, lng: 150.9736, note: '标志性跨海弯桥（车行+步行）' },
-            { name: '邦博采石场 Bombo Quarry', time: '15:00', type: 'spot', lat: -34.6525, lng: 150.8611, note: '黑色玄武岩地质奇观' },
-            { name: 'Kiama 喷水洞 Blowhole', time: '15:45', type: 'spot', lat: -34.6716, lng: 150.8631, note: '灯塔与海蚀喷水洞' },
-            { name: 'Kiama Shores', time: '16:30', type: 'hotel', lat: -34.6682527, lng: 150.8527455, note: '镇中心入住' },
-            { name: 'Gerringong 海景坡道 & 骑车', time: '17:30', type: 'spot', lat: -34.7471752, lng: 150.8271155, note: '看日落并顺手骑车，明早就能睡懒觉' }
-          ]
-        },
-        {
-          id: 'D6',
-          date: '12/24 (四)',
-          title: '平安夜：还车 → 鱼市场 & QVB',
-          color: '#DC2626',
-          transport: '上午自驾 + 市区步行',
-          hotel: 'Aiden Darling Harbour (已确认，连住3晚)',
-          alert: '10:30 准时发车卡 12:00 24h 还车；17:00 鱼市场生鲜摊 & QVB 闭馆，务必囤足圣诞节干粮',
-          segments: [
-            { mode: 'drive', from: 0, to: 1 },   // Kiama 返悉尼机场还车：OSRM 实线
-            { mode: 'transit', from: 1, to: 4 }  // 还车后进城 + 步行鱼市场/QVB：虚线
-          ],
-          stops: [
-            { name: 'Kiama Shores 出发', time: '10:30', type: 'hotel', lat: -34.6682527, lng: 150.8527455, note: 'M1北上1h28m直奔悉尼机场' },
-            { name: '悉尼机场 SYD 满油还车', time: '12:00', type: 'spot', lat: -33.950033, lng: 151.1816955, note: '卡准24小时仅算1天租金' },
-            { name: 'Aiden Darling Harbour', time: '13:00', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '寄包，步行13分鱼市场/14分QVB' },
-            { name: '新悉尼鱼市场 Sydney Fish Market', time: '13:30', type: 'spot', lat: -33.8730974, lng: 151.1927262, note: '36小时海鲜马拉松，生鲜摊17:00闭馆' },
-            { name: '维多利亚女王大厦 QVB', time: '15:30', type: 'spot', lat: -33.8717161, lng: 151.2067008, note: '巨型圣诞树，17:00前超市囤足次日干粮和水' }
-          ]
-        },
-        {
-          id: 'D7',
           date: '12/25 (五)',
           title: '圣诞节：邦迪海滩',
           color: '#0284C7',
           transport: '公交 + 海岸步道',
           hotel: 'Aiden Darling Harbour (已确认)',
-          alert: '10:30 自然醒出发；全城商场停摆，公交低频运行',
+          alert: '10:30 自然醒出发；全城商场餐厅停摆，公交节假日低频；营业餐厅约加收 15% 节假日附加费；防晒墨镜必带',
           segments: [
-            { mode: 'transit', from: 0, to: 2 }
+            { mode: 'transit', from: 0, to: 3 }
           ],
           stops: [
             { name: 'Aiden Darling Harbour 出发', time: '10:30', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '乘公交直奔东区海滩' },
-            { name: '邦迪海滩 Bondi Beach', time: '11:30', type: 'spot', lat: -33.8915, lng: 151.2767, note: '体验南半球30°C盛夏圣诞帽奇观' },
-            { name: 'Bondi Icebergs 泳池 & 悬崖步道', time: '13:30', type: 'spot', lat: -33.8954, lng: 151.2745, note: '俯拍网红泳池，沿海岸悬崖步道走至Bronte折返' }
+            { name: '邦迪海滩 Bondi Beach', time: '11:30', type: 'spot', lat: -33.8915, lng: 151.2767, note: '南半球 30°C 盛夏圣诞帽奇观' },
+            { name: 'Bondi Icebergs 悬崖泳池', time: '13:30', type: 'spot', lat: -33.8954, lng: 151.2745, note: '上方步道俯拍网红泳池' },
+            { name: '布朗特海滩 Bronte Beach', time: '15:00', type: 'spot', lat: -33.9036232, lng: 151.2682923, note: '沿海岸悬崖步道走到这里折返；晚上回达令港吃备好的食物' }
           ]
         },
         {
-          id: 'D8',
+          id: 'D3',
           date: '12/26 (六)',
-          title: '节礼日：悉尼海港精华',
+          title: '节礼日：鱼市场 + 海港精华',
           color: '#EA580C',
-          transport: '公交 + 渡轮 + 步行',
+          transport: '步行 + 渡轮 + 轻轨',
           hotel: 'Aiden Darling Harbour (已确认)',
-          alert: '10:30 出发避开13:00帆船赛人潮；Whalebridge 已预订 16:00-17:30（勿迟到，爽约扣 A$25/人）',
+          alert: '13:00 霍巴特帆船赛环形码头最挤；Whalebridge 16:00–17:30 已预订（爽约扣 A$25/人）；明早 07:00 航班，22:30 前必须睡',
           segments: [
-            { mode: 'transit', from: 0, to: 5 }
+            { mode: 'transit', from: 0, to: 7 }
           ],
           stops: [
-            { name: '悉尼大学 Quadrangle', time: '10:30', type: 'spot', lat: -33.8886, lng: 151.1873, note: '打卡哈利波特楼' },
-            { name: '环形码头 Circular Quay', time: '14:00', type: 'spot', lat: -33.8613, lng: 151.2108, note: '2楼车站看景 + 乘F4/F3渡轮去对岸' },
-            { name: '米尔森角 Milsons Point', time: '14:25', type: 'spot', lat: -33.8475, lng: 151.2106, note: '海港大桥框住歌剧院经典机位' },
-            { name: '悉尼歌剧院外围大台阶', time: '15:15', type: 'spot', lat: -33.8568, lng: 151.2153, note: '近看双色陶瓷瓦砖反差' },
-            { name: '【已预订】Whalebridge 桥景餐厅', time: '16:00', type: 'dining', lat: -33.8594, lng: 151.2133, note: '16:00-17:30｜2人(预订人:老大)｜纯露天带墨镜外套' },
-            { name: '皇家植物园 & 麦考利夫人座椅', time: '17:45', type: 'spot', lat: -33.8597, lng: 151.2225, note: '穿植物园占好位看歌剧院+大桥同框日落' }
+            { name: 'Aiden Darling Harbour 出发', time: '10:00', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '睡饱出发，步行 13 分钟到鱼市场' },
+            { name: '新悉尼鱼市场 Sydney Fish Market', time: '10:15', type: 'spot', lat: -33.8730974, lng: 151.1927262, note: '海鲜早午餐（节礼日正常营业）' },
+            { name: '维多利亚女王大厦 QVB', time: '12:00', type: 'spot', lat: -33.8717161, lng: 151.2067008, note: '快速打卡巨型圣诞树，避开中午码头人潮' },
+            { name: '环形码头 Circular Quay', time: '14:00', type: 'spot', lat: -33.8613, lng: 151.2108, note: '坐 F4/F3 渡轮往返米尔森角（5–8 分钟）' },
+            { name: '米尔森角 Milsons Point', time: '14:20', type: 'spot', lat: -33.8475, lng: 151.2106, note: '海港大桥框住歌剧院的经典机位' },
+            { name: '悉尼歌剧院外围大台阶', time: '15:15', type: 'spot', lat: -33.8568, lng: 151.2153, note: '近看双色陶瓷瓦砖' },
+            { name: '【已预订】Whalebridge 桥景餐厅', time: '16:00', type: 'dining', lat: -33.8594, lng: 151.2133, note: '16:00–17:30｜2人（预订人：老大）｜纯露天带墨镜外套｜电话 02 9000 7709' },
+            { name: '皇家植物园 & 麦考利夫人座椅', time: '17:45', type: 'spot', lat: -33.8597, lng: 151.2225, note: '歌剧院+大桥同框看日落；21:30 前回酒店收拾行李' }
           ]
         },
         {
-          id: 'D9',
+          id: 'D4',
           date: '12/27 (日)',
-          title: '错峰返程',
+          title: '飞墨尔本 → 托基 & 看袋鼠',
+          color: '#0D9488',
+          transport: 'QF409 + 自驾第2天（MEL 同店取还）',
+          hotel: 'The View on Grossmans (已确认)',
+          alert: '05:15 从酒店打车去 SYD T3（硬卡点）；07:00 QF409 → 08:35 MEL T1；09:30 机场提车；当天以补觉为主',
+          segments: [
+            { mode: 'transit', from: 0, to: 1 },
+            { mode: 'drive', from: 1, to: 5 }
+          ],
+          stops: [
+            { name: '悉尼机场 T3 国内航站楼', time: '07:00', type: 'spot', lat: -33.932954, lng: 151.1800454, note: '05:15 从 Aiden 打车约 20 分钟；QF409 07:00 起飞', noFit: true },
+            { name: '墨尔本机场 T1 落地', time: '08:35', type: 'spot', lat: -37.6706546, lng: 144.8502957, note: '落地直接去租车柜台' },
+            { name: '墨尔本机场 MEL 提车', time: '09:30', type: 'spot', lat: -37.6720, lng: 144.8470, note: '同店取还 3 天，买全险并确认 Linkt 过路费代扣；M1 约 1h18m 到托基' },
+            { name: 'The View on Grossmans', time: '11:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '早午饭 + 入住彻底午睡补觉（11:30–16:30）' },
+            { name: '贝尔斯海滩 Bells Beach', time: '16:45', type: 'spot', lat: -38.376708, lng: 144.2519506, note: '顺路看传奇冲浪海滩' },
+            { name: 'Anglesea Golf Club 看野生袋鼠', time: '17:00', type: 'spot', lat: -38.406027, lng: 144.1710269, note: '傍晚外围看野生灰袋鼠；A$20 观光车只在 11:00–14:30 运营' }
+          ]
+        },
+        {
+          id: 'D5',
+          date: '12/28 (一)',
+          title: '大洋路全精华 → 坎珀当',
+          color: '#059669',
+          transport: '自驾第3天（靠海正向开）',
+          hotel: 'The Camperdown Mill (已确认)',
+          alert: '维州公假车多；十二门徒需在 Parks Victoria 免费预约 12/28 时段；日落 20:40 后夜路 51 分钟防袋鼠：19:45 撤，或压速 60–70 开远光',
+          segments: [
+            { mode: 'drive', from: 0, to: 7 }
+          ],
+          stops: [
+            { name: 'The View on Grossmans 出发', time: '10:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '靠海侧慢开，略过小红帽灯塔' },
+            { name: '大洋路纪念牌坊 Memorial Arch', time: '10:30', type: 'spot', lat: -38.4735, lng: 144.0846, note: '主路旁停 5 分钟打卡' },
+            { name: '肯尼特河 Kennett River', time: '11:45', type: 'spot', lat: -38.6676568, lng: 143.8615896, note: 'Grey River Rd 桉树找野生考拉与鹦鹉' },
+            { name: '阿波罗湾 Apollo Bay', time: '13:00', type: 'spot', lat: -38.7551525, lng: 143.6675853, note: '午餐补给，14:00 穿过奥特威雨林' },
+            { name: '吉布森台阶 Gibson Steps', time: '15:30', type: 'spot', lat: -38.6681, lng: 143.1128, note: '下 86 级台阶到沙滩近看石柱' },
+            { name: '洛克阿德峡谷 Loch Ard Gorge', time: '16:30', type: 'spot', lat: -38.6458, lng: 143.0689, note: '下峡谷海湾；今天刷完，绝不留到明早走回头路' },
+            { name: '十二门徒岩 Twelve Apostles', time: '18:00', type: 'spot', lat: -38.6621015, lng: 143.1050917, note: '拍黄金光与 20:40 日落（需提前免费预约时段）' },
+            { name: 'The Camperdown Mill', time: '20:40', type: 'hotel', lat: -38.2363444, lng: 143.1512556, note: '正北内陆 63km / 51 分钟；入住时间晚，提前联系酒店安排晚到入住' }
+          ]
+        },
+        {
+          id: 'D6',
+          date: '12/29 (二)',
+          title: '还车 → SkyBus 进城 7 小时刷 CBD',
+          color: '#2563EB',
+          transport: '自驾第4天（还车）+ SkyBus + 步行',
+          hotel: 'ibis Styles Melbourne Airport (已确认)',
+          alert: '10:00 出发直奔机场（2h10m）；12:15 满油同店还车；州立图书馆 18:00 闭馆，进城第一站先去',
+          segments: [
+            { mode: 'drive', from: 0, to: 1 },
+            { mode: 'transit', from: 1, to: 9 }
+          ],
+          stops: [
+            { name: 'The Camperdown Mill 退房', time: '10:00', type: 'hotel', lat: -38.2363444, lng: 143.1512556, note: '走 B140/M1 直奔墨尔本机场，197km' },
+            { name: '墨尔本机场 MEL 满油还车', time: '12:15', type: 'spot', lat: -37.6720, lng: 144.8470, note: '同店还车，零异地费' },
+            { name: 'ibis Styles Melbourne Airport', time: '12:30', type: 'hotel', lat: -37.670042, lng: 144.8488554, note: '办入住寄包，轻装进城' },
+            { name: '南十字星车站 Southern Cross', time: '13:30', type: 'spot', lat: -37.8184, lng: 144.9525, note: 'SkyBus 约 30 分钟直达（往返约 A$40/人）' },
+            { name: '维多利亚州立图书馆 State Library', time: '13:45', type: 'spot', lat: -37.8098, lng: 144.9652, note: '第一站！八角穹顶阅览室，18:00 闭馆' },
+            { name: '弗林德斯街车站 Flinders Street', time: '15:15', type: 'spot', lat: -37.8182711, lng: 144.9670618, note: '标志车站 & 市政厅新地铁站' },
+            { name: '圣保罗大教堂 St Paul\'s Cathedral', time: '15:40', type: 'spot', lat: -37.8169, lng: 144.9676, note: '弗林德斯街斜对面哥特教堂' },
+            { name: '霍西尔巷涂鸦街 Hosier Lane', time: '16:10', type: 'spot', lat: -37.8166, lng: 144.9691, note: '墨尔本标志街头艺术巷' },
+            { name: '皇家拱廊 & 街区拱廊', time: '17:00', type: 'spot', lat: -37.8156331, lng: 144.963964, note: 'Royal Arcade / Block Arcade 复古室内拱廊' },
+            { name: 'Hardware Lane 晚餐', time: '18:30', type: 'dining', lat: -37.8124544, lng: 144.9608555, note: '露天餐厅巷吃晚饭；20:45 日落后坐 SkyBus 回机场酒店' }
+          ]
+        },
+        {
+          id: 'D7',
+          date: '12/30 (三)',
+          title: '睡到自然醒 → 回雅加达',
           color: '#475569',
-          transport: '打车 / 机场快线',
+          transport: '步行 10 分钟 + 国际直飞',
           hotel: '',
-          alert: '老二 08:15 出发赶 11:30 航班；老大睡醒 11:30 出发赶 14:25 QF41',
+          alert: '11:30 退房步行去 T2；提前在 TRS App 填好退税发票；QF39 15:10 → 18:30 落地 CGK T3',
           segments: [
             { mode: 'transit', from: 0, to: 1 }
           ],
           stops: [
-            { name: 'Aiden Darling Harbour 退房', time: '08:15', type: 'hotel', lat: -33.8702783, lng: 151.1975857, note: '老二08:15走，老大早午餐后11:30出发' },
-            { name: '悉尼机场 T1 国际航站楼', time: '12:00', type: 'spot', lat: -33.9352, lng: 151.1645, note: '提前填好 TRS 退税 App，QF41 14:25 起飞回雅加达' }
+            { name: 'ibis Styles Melbourne Airport 退房', time: '11:30', type: 'hotel', lat: -37.670042, lng: 144.8488554, note: '上午慢悠悠吃早饭、整理退税物品' },
+            { name: '墨尔本机场 T2 国际航站楼', time: '12:00', type: 'spot', lat: -37.6692851, lng: 144.8485844, note: '值机 + TRS 离境退税；QF39 15:10 起飞' }
           ]
         }
       ]
@@ -988,7 +975,7 @@
       });
     }
 
-    // 今天：按手机本地日期匹配行程日（12/19 → D1 …），不在行程期间则不响应
+    // 今天：按手机本地日期匹配行程日（12/23 → D0 …），不在行程期间则不响应
     function jumpToToday() {
       const now = new Date();
       const key = `${now.getMonth() + 1}/${now.getDate()}`;
@@ -1278,8 +1265,8 @@
       const titleEl = document.getElementById('sheetHeaderTitle');
       const subEl = document.getElementById('sheetHeaderSub');
       if (activeDay === 'ALL') {
-        titleEl.textContent = '全部 9 天行程';
-        subEl.textContent = '已确认 6 家酒店 · 12/26 Whalebridge 已预订';
+        titleEl.textContent = '全部 8 天行程';
+        subEl.textContent = '4 家酒店 6 晚已确认 · 12/26 Whalebridge 已预订';
       } else {
         const d = daysToShow[0];
         titleEl.textContent = `${d.id} · ${d.date} ${d.title}`;
@@ -1308,7 +1295,8 @@
       } else {
         const target = TRIP_DATA.days.find(d => d.id === dayId);
         if (target && target.stops.length > 0) {
-          const bounds = L.latLngBounds(target.stops.map(s => [s.lat, s.lng]));
+          const fitStops = target.stops.filter(s => !s.noFit);
+          const bounds = L.latLngBounds((fitStops.length ? fitStops : target.stops).map(s => [s.lat, s.lng]));
           const padBottom = document.body.classList.contains('is-mobile') ? Math.round(APP_H * 0.48) : 60;
           map.flyToBounds(bounds, {
             paddingTopLeft: [40, 128],
