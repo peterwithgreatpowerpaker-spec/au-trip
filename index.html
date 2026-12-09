@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲行程地图 V6.1</title>
+  <title>澳洲行程地图 V6.2</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -361,7 +361,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v6.1</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">v6.2</span>
             </div>
             <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/23–12/30 · 悉尼 + 墨尔本双城自驾</p>
           </div>
@@ -422,7 +422,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
             <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v6.1</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">v6.2</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -904,6 +904,9 @@
         sheet.style.transform = `translateY(${currentTranslateY}px)`;
       }, { passive: true });
 
+      let pendingTap = false;
+      let tapTimer = null;
+
       handle.addEventListener('touchend', () => {
         if (!isDragging) return;
         isDragging = false;
@@ -911,7 +914,13 @@
         sheet.classList.remove('dragging');
 
         if (!hasMoved) {
-          cycleSheetState();
+          // 轻点：先不动抽屉，等系统发出 click 拨动透明开关（触发震动），由 click 来切换档位；
+          // 万一 click 没来，400ms 后兜底切换
+          pendingTap = true;
+          clearTimeout(tapTimer);
+          tapTimer = setTimeout(() => {
+            if (pendingTap) { pendingTap = false; cycleSheetState(); }
+          }, 400);
           return;
         }
 
@@ -931,8 +940,14 @@
 
       // 兼容桌面鼠标点击把手切换档位（避免 iOS 触摸后触发幽灵 click）
       handle.addEventListener('click', () => {
-        if (Date.now() - lastTouchEndTime < 450) return;
-        cycleSheetState();
+        if (pendingTap) {
+          pendingTap = false;
+          clearTimeout(tapTimer);
+          cycleSheetState();
+          return;
+        }
+        if (Date.now() - lastTouchEndTime < 450) return; // 拖动结束后的幽灵 click
+        cycleSheetState();                               // 桌面鼠标点击
       });
     }
 
@@ -1418,6 +1433,7 @@
           return;
         }
         if (t && t.closest && t.closest(SCROLLABLE)) return;
+        if (t && t.closest && t.closest('#sheetHandleArea')) return; // 把手区已 touch-action:none，不再拦截，以免吞掉 click
         if (e.cancelable) e.preventDefault();
       }, { passive: false });
 
