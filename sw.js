@@ -1,5 +1,5 @@
 // 改了 index.html 后把版本号 +1，手机端下次联网打开就会更新
-const VERSION = 'v6.0-1';
+const VERSION = 'v6.1-1';
 const SHELL = `shell-${VERSION}`;
 const TILES = 'tiles';
 const MAX_TILES = 3000;
