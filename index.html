@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲行程地图 V9</title>
+  <title>澳洲行程地图 V10</title>
 
   <!-- iOS PWA 全屏独立应用与状态栏配置 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -361,7 +361,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-[16px] font-bold tracking-tight leading-snug truncate">澳洲行程</h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">V9</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-white/15 text-sky-200 rounded flex-shrink-0">V10</span>
             </div>
             <p class="text-[11.5px] text-slate-300 mt-0.5">2026/12/23–12/30 · 悉尼 + 墨尔本双城自驾</p>
           </div>
@@ -422,7 +422,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F] flex-shrink-0"></span>
             <span class="text-[14px] font-bold text-[#1E3A5F] truncate">澳洲行程</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">V9</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded flex-shrink-0">V10</span>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -606,7 +606,7 @@
           color: '#0D9488',
           transport: 'QF409 + SIXT RAV4 Hybrid（全险+副驾）',
           hotel: 'The View on Grossmans (已确认｜14:00 入住 / 10:00 前退房)',
-          alert: '05:15 从酒店打车去 SYD T3（硬卡点）；10:00 MEL 提车；袋鼠观光车只在 11:00–14:30 运营；日落 20:48；明早 09:00 起床',
+          alert: '05:15 从酒店打车去 SYD T3（硬卡点）；10:00 MEL 提车；袋鼠观光车只在 11:00–14:30 运营；练习场免预约直接去；日落 20:48；明早 09:00 起床',
           segments: [
             { mode: 'transit', from: 1, to: 2 },   // 航班段不画线，只画落地后步行到柜台
             { mode: 'drive', from: 2, to: 7 }
@@ -616,7 +616,7 @@
             { name: '墨尔本机场 T1 落地', time: '08:35', type: 'spot', lat: -37.6706546, lng: 144.8502957, note: '落地后去 SIXT 柜台' },
             { name: 'SIXT 提车（MEL 机场）', time: '10:00', type: 'spot', lat: -37.6720, lng: 144.8470, note: 'RAV4 Hybrid；已含零起赔全险，柜台推销额外车险一律拒绝；直开 Anglesea 约 1h25m' },
             { name: 'Anglesea 镇上早午饭', time: '11:30', type: 'spot', lat: -38.4051948, lng: 144.188958, note: '先吃饭，再去高尔夫球场' },
-            { name: 'Anglesea Golf Club 袋鼠车 + 练习场', time: '12:00', type: 'spot', lat: -38.406027, lng: 144.1710269, note: '袋鼠观光车 A$20/人；练习场 40 球 A$12 两人分打，拍 30–45 秒 Vlog 插曲（不下场）' },
+            { name: 'Anglesea Golf Club 袋鼠车 + 练习场', time: '12:00', type: 'spot', lat: -38.406027, lng: 144.1710269, note: '袋鼠观光车 A$20/人（也可现场碰空位或外围免费看）；练习场免预约 Walk-in（12 打位）：Pro Shop 租 1–2 支杆 + 门口售球机拍卡 A$12/40 球两人分打，拍 30–45 秒 Vlog；不下 9 洞' },
             { name: 'The View on Grossmans', time: '14:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '踩点入住，14:00–18:00 彻底补觉回血' },
             { name: '贝尔斯海滩 Bells Beach', time: '18:30', type: 'spot', lat: -38.376708, lng: 144.2519506, note: '拍冲浪客人文剪影' },
             { name: 'Point Addis 木栈道日落', time: '20:48', type: 'spot', lat: -38.3930, lng: 144.2530, note: '赭红悬崖侧逆光日落（托基海岸朝东南，看不到海面落日）；之后回托基吃晚饭，22:30 睡' }
@@ -625,23 +625,24 @@
         {
           id: 'D5',
           date: '12/28 (一)',
-          title: '大洋路全精华 → 坎珀当',
+          title: '大洋路全精华 + 动物园 → 坎珀当',
           color: '#059669',
           transport: 'SIXT 自驾第3天（靠海正向开）',
           hotel: 'The Camperdown Mill (已确认｜自助密码入住)',
-          alert: '09:00 起床 10:00 前退房；十二门徒需在 Parks Victoria 预约 12/28 时段；真实日落 20:54；进大洋路前务必离线截图门禁码 + 紧急电话（沿途常无信号）',
+          alert: '09:00 起床 10:00 前退房；十二门徒需在 Parks Victoria 预约 12/28 时段；动物园普通票免预约，阿波罗湾有网时决定；真实日落 20:54；进大洋路前务必离线截图门禁码 + 紧急电话（沿途常无信号）',
           segments: [
-            { mode: 'drive', from: 0, to: 7 }
+            { mode: 'drive', from: 0, to: 8 }
           ],
           stops: [
             { name: 'The View on Grossmans 退房出发', time: '10:00', type: 'hotel', lat: -38.3285, lng: 144.3086, note: '靠海侧慢开，略过小红帽灯塔' },
             { name: '大洋路纪念牌坊 Memorial Arch', time: '10:30', type: 'spot', lat: -38.4735, lng: 144.0846, note: '主路旁停 5 分钟打卡' },
-            { name: '肯尼特河 Kennett River', time: '11:45', type: 'spot', lat: -38.6676568, lng: 143.8615896, note: 'Grey River Rd 桉树找野生考拉与鹦鹉' },
-            { name: '阿波罗湾 Apollo Bay', time: '13:00', type: 'spot', lat: -38.7551525, lng: 143.6675853, note: '午餐补给，14:00 穿过奥特威雨林' },
-            { name: '吉布森台阶 Gibson Steps', time: '15:30', type: 'spot', lat: -38.6681, lng: 143.1128, note: '下 86 级台阶到沙滩近看石柱' },
-            { name: '洛克阿德峡谷 Loch Ard Gorge', time: '16:30', type: 'spot', lat: -38.6458, lng: 143.0689, note: '下峡谷海湾；今天刷完，不留到明早走回头路' },
-            { name: '十二门徒岩 Twelve Apostles', time: '18:00', type: 'spot', lat: -38.6621015, lng: 143.1050917, note: '黄金光 + 20:54 日落（暮光到 21:26）；20:00 撤可在天黑前到店' },
-            { name: 'The Camperdown Mill', time: '21:50', type: 'hotel', lat: -38.2363444, lng: 143.1512556, note: '北上 63km / 51 分钟，凭门禁码自助入住；守完日落约 21:50 到，夜路压速 60–70 开远光防袋鼠' }
+            { name: '肯尼特河 Kennett River', time: '11:45', type: 'spot', lat: -38.6676568, lng: 143.8615896, note: 'Grey River Rd 桉树找野生考拉与鹦鹉；公假车多路窄，找 20–30 分钟没见到就撤' },
+            { name: '阿波罗湾 Apollo Bay', time: '12:45', type: 'spot', lat: -38.7551525, lng: 143.6675853, note: '午饭补给；这里信号稳定，决定去不去动物园并在线买票' },
+            { name: '大洋路野生动物园 Wildlife Park', time: '15:15', type: 'spot', lat: -38.6985087, lng: 143.2289101, note: '兜底看考拉 + 两种袋熊（进门先看袋熊，离园前再补看一次）；普通票免预约，码 WILDLIFE10 九折 A$66.60/2人；摸考拉加 A$35/人需提前订，不建议；就在 B100 路边，基本不绕路' },
+            { name: '吉布森台阶 Gibson Steps', time: '16:30', type: 'spot', lat: -38.6681, lng: 143.1128, note: '距动物园约 13 分钟车程；下 86 级台阶到沙滩近看石柱' },
+            { name: '洛克阿德峡谷 Loch Ard Gorge', time: '17:15', type: 'spot', lat: -38.6458, lng: 143.0689, note: '下峡谷海湾；今天刷完，不留到明早走回头路' },
+            { name: '十二门徒岩 Twelve Apostles', time: '18:00', type: 'spot', lat: -38.6621015, lng: 143.1050917, note: '黄金光 + 20:54 日落（暮光到 21:26）；20:00 撤可避开夜路，21:00 撤能看完整日落' },
+            { name: 'The Camperdown Mill', time: '20:55 / 21:55', type: 'hotel', lat: -38.2363444, lng: 143.1512556, note: '北上 63km / 51 分钟，凭门禁码自助入住；20:00 撤约 20:55 到，21:00 撤约 21:55 到；夜路压速 60–70 开远光防袋鼠' }
           ]
         },
         {

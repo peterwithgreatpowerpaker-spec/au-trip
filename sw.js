@@ -1,5 +1,5 @@
 // 改了 index.html 后把版本号 +1，手机端下次联网打开就会更新
-const VERSION = 'V9-1';  // 与 Excel 行程版本号一致；同一版行程的小修改为 V9.1、V9.2…
+const VERSION = 'V10-1';  // 与 Excel 行程版本号一致（如 V10）；同一版行程只改界面时记为 V10.1、V10.2…
 const SHELL = `shell-${VERSION}`;
 const TILES = 'tiles';
 const MAX_TILES = 3000;
